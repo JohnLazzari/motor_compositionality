@@ -72,6 +72,9 @@ retraction_movements_full = [
     "InvFigure82",
 ]
 
+all_extensions = [*list(extension_dict.keys()), *extension_movements_full]
+all_extension_combinations = list(itertools.combinations(all_extensions, 2))
+
 # Create combination lists for extension tasks
 extension_half_combinations = list(
     itertools.combinations(list(extension_dict.keys()), 2)
@@ -441,3 +444,45 @@ def random_orthonormal_basis(n, seed=None):
     Q *= signs
 
     return Q
+
+
+def tangling(condition_data, eps=0.1):
+    """
+    Compute trajectory tangling for each condition independently.
+
+    Parameters
+    ----------
+    condition_data : Tensor-like, shape [conditions, timesteps, neurons]
+        Network state trajectories for each condition.
+    eps : float, optional
+        Small denominator offset to avoid division by zero.
+
+    Returns
+    -------
+    Tensor, shape [conditions, timesteps - 1]
+        Tangling value Q(t) for each condition and finite-difference timestep.
+    """
+    if not torch.is_tensor(condition_data):
+        condition_data = torch.as_tensor(condition_data)
+
+    if condition_data.ndim != 3:
+        raise ValueError(
+            "condition_data must have shape [conditions, timesteps, neurons]"
+        )
+    if condition_data.shape[1] < 2:
+        raise ValueError("condition_data must contain at least two timesteps")
+
+    x = condition_data[:, :-1]
+    x_dot = condition_data[:, 1:] - condition_data[:, :-1]
+
+    state_dist = torch.cdist(x, x)
+    deriv_dist = torch.cdist(x_dot, x_dot)
+    tangling_values = deriv_dist / (state_dist + eps)
+
+    timesteps = x.shape[1]
+    same_time = torch.eye(
+        timesteps, dtype=torch.bool, device=condition_data.device
+    ).unsqueeze(0)
+    tangling_values = tangling_values.masked_fill(same_time, float("-inf"))
+
+    return tangling_values.max(dim=2).values

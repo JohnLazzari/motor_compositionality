@@ -12,11 +12,9 @@ warnings.filterwarnings("ignore")
 from utils.compositionality_utils import (
     get_epoch_act,
     dsa_similarity_matrix,
-    epoch_pcs,
-    delay_movement_pcs,
+    plot_primitive_axes,
     composite_input_optimization,
     sequential_input_kinematics,
-    delay_movement_pcs,
 )
 from utils.plot_utils import (
     save_fig,
@@ -33,8 +31,10 @@ from utils.exp_utils import (
     delay_bounds,
 )
 from sklearn.decomposition import PCA
+from modules.test import Test
 import matplotlib.pyplot as plt
 import numpy as np
+import scipy
 import config
 import pickle
 
@@ -43,25 +43,10 @@ plt.rcParams.update({"font.size": 18})  # Sets default font size for all text
 ################### PCA Axis Experiments ################################
 
 
-def stable_pcs_neural_extension(
+def delay_primitives_neural_extension(
     model_name, use_tdr=True, average=True, add_new_rule_inputs=False, plot_3d=False
 ):
-    epoch_pcs(
-        model_name,
-        "stable",
-        "extension",
-        "h",
-        use_tdr=use_tdr,
-        average=average,
-        add_new_rule_inputs=add_new_rule_inputs,
-        plot_3d=plot_3d,
-    )
-
-
-def delay_pcs_neural_extension(
-    model_name, use_tdr=True, average=True, add_new_rule_inputs=False, plot_3d=False
-):
-    epoch_pcs(
+    plot_primitive_axes(
         model_name,
         "delay",
         "extension",
@@ -73,10 +58,10 @@ def delay_pcs_neural_extension(
     )
 
 
-def movement_pcs_neural_extension(
+def movement_primitives_neural_extension(
     model_name, use_tdr=True, average=True, add_new_rule_inputs=False, plot_3d=False
 ):
-    epoch_pcs(
+    plot_primitive_axes(
         model_name,
         "extension",
         "extension",
@@ -88,10 +73,10 @@ def movement_pcs_neural_extension(
     )
 
 
-def hold_pcs_neural_extension(
+def hold_primitives_neural_extension(
     model_name, use_tdr=True, average=True, add_new_rule_inputs=False, plot_3d=False
 ):
-    epoch_pcs(
+    plot_primitive_axes(
         model_name,
         "hold",
         "extension",
@@ -103,25 +88,10 @@ def hold_pcs_neural_extension(
     )
 
 
-def stable_pcs_neural_extension_retraction(
+def delay_primitives_neural_extension_retraction(
     model_name, use_tdr=True, average=True, add_new_rule_inputs=False, plot_3d=False
 ):
-    epoch_pcs(
-        model_name,
-        "stable",
-        "extension_retraction",
-        "h",
-        use_tdr=use_tdr,
-        average=average,
-        add_new_rule_inputs=add_new_rule_inputs,
-        plot_3d=plot_3d,
-    )
-
-
-def delay_pcs_neural_extension_retraction(
-    model_name, use_tdr=True, average=True, add_new_rule_inputs=False, plot_3d=False
-):
-    epoch_pcs(
+    plot_primitive_axes(
         model_name,
         "delay",
         "extension_retraction",
@@ -133,10 +103,10 @@ def delay_pcs_neural_extension_retraction(
     )
 
 
-def extension_pcs_neural_extension_retraction(
+def extension_primitives_neural_extension_retraction(
     model_name, use_tdr=True, average=True, add_new_rule_inputs=False, plot_3d=False
 ):
-    epoch_pcs(
+    plot_primitive_axes(
         model_name,
         "extension",
         "extension_retraction",
@@ -148,27 +118,12 @@ def extension_pcs_neural_extension_retraction(
     )
 
 
-def retraction_pcs_neural_extension_retraction(
+def retraction_primitives_neural_extension_retraction(
     model_name, use_tdr=True, average=True, add_new_rule_inputs=False, plot_3d=False
 ):
-    epoch_pcs(
+    plot_primitive_axes(
         model_name,
         "retraction",
-        "extension_retraction",
-        "h",
-        use_tdr=use_tdr,
-        average=average,
-        add_new_rule_inputs=add_new_rule_inputs,
-        plot_3d=plot_3d,
-    )
-
-
-def hold_pcs_neural_extension_retraction(
-    model_name, use_tdr=True, average=True, add_new_rule_inputs=False, plot_3d=False
-):
-    epoch_pcs(
-        model_name,
-        "hold",
         "extension_retraction",
         "h",
         use_tdr=use_tdr,
@@ -179,316 +134,162 @@ def hold_pcs_neural_extension_retraction(
 
 
 def run_all_neural_epoch_tdr(model_name):
-    delay_pcs_neural_extension(model_name)
-    movement_pcs_neural_extension(model_name)
+    delay_primitives_neural_extension(model_name)
+    movement_primitives_neural_extension(model_name)
+    hold_primitives_neural_extension(model_name)
+
+    delay_primitives_neural_extension_retraction(model_name)
+    extension_primitives_neural_extension_retraction(model_name)
 
 
 def run_all_neural_epoch_pcs(model_name):
-    stable_pcs_neural_extension(model_name, use_tdr=False)
-    delay_pcs_neural_extension(model_name, use_tdr=False)
-    movement_pcs_neural_extension(model_name, use_tdr=False)
-    hold_pcs_neural_extension(model_name, use_tdr=False)
-    stable_pcs_neural_extension_retraction(model_name, use_tdr=False)
-    delay_pcs_neural_extension_retraction(model_name, use_tdr=False)
-    extension_pcs_neural_extension_retraction(model_name, use_tdr=False)
-    retraction_pcs_neural_extension_retraction(model_name, use_tdr=False)
-    hold_pcs_neural_extension_retraction(model_name, use_tdr=False)
+    delay_primitives_neural_extension(model_name, use_tdr=False)
+    movement_primitives_neural_extension(model_name, use_tdr=False)
+    delay_primitives_neural_extension_retraction(model_name, use_tdr=False)
+    extension_primitives_neural_extension_retraction(model_name, use_tdr=False)
+    retraction_primitives_neural_extension_retraction(model_name, use_tdr=False)
 
 
 def run_all_neural_epoch_pcs_noaverage(model_name):
-    stable_pcs_neural_extension(model_name, average=False, use_tdr=False)
-    delay_pcs_neural_extension(model_name, average=False, use_tdr=False)
-    movement_pcs_neural_extension(model_name, average=False, use_tdr=False)
-    hold_pcs_neural_extension(model_name, average=False, use_tdr=False)
-    stable_pcs_neural_extension_retraction(model_name, average=False, use_tdr=False)
-    delay_pcs_neural_extension_retraction(model_name, average=False, use_tdr=False)
-    extension_pcs_neural_extension_retraction(model_name, average=False, use_tdr=False)
-    retraction_pcs_neural_extension_retraction(model_name, average=False, use_tdr=False)
-    hold_pcs_neural_extension_retraction(model_name, average=False, use_tdr=False)
+    delay_primitives_neural_extension(model_name, average=False, use_tdr=False)
+    movement_primitives_neural_extension(model_name, average=False, use_tdr=False)
+    delay_primitives_neural_extension_retraction(
+        model_name, average=False, use_tdr=False
+    )
+    extension_primitives_neural_extension_retraction(
+        model_name, average=False, use_tdr=False
+    )
+    retraction_primitives_neural_extension_retraction(
+        model_name, average=False, use_tdr=False
+    )
 
 
 def run_all_neural_epoch_pcs_noaverage_3d(model_name):
-    stable_pcs_neural_extension(model_name, average=False, plot_3d=True, use_tdr=False)
-    delay_pcs_neural_extension(model_name, average=False, plot_3d=True, use_tdr=False)
-    movement_pcs_neural_extension(
+    delay_primitives_neural_extension(
         model_name, average=False, plot_3d=True, use_tdr=False
     )
-    hold_pcs_neural_extension(model_name, average=False, plot_3d=True, use_tdr=False)
-    stable_pcs_neural_extension_retraction(
+    movement_primitives_neural_extension(
         model_name, average=False, plot_3d=True, use_tdr=False
     )
-    delay_pcs_neural_extension_retraction(
+    delay_primitives_neural_extension_retraction(
         model_name, average=False, plot_3d=True, use_tdr=False
     )
-    extension_pcs_neural_extension_retraction(
+    extension_primitives_neural_extension_retraction(
         model_name, average=False, plot_3d=True, use_tdr=False
     )
-    retraction_pcs_neural_extension_retraction(
+    retraction_primitives_neural_extension_retraction(
         model_name, average=False, plot_3d=True, use_tdr=False
     )
-    hold_pcs_neural_extension_retraction(
-        model_name, average=False, plot_3d=True, use_tdr=False
-    )
-
-
-def delay_movement_pcs_neural_extension(model_name, average=True):
-    delay_movement_pcs(
-        model_name,
-        "extension",
-        "h",
-        average=average,
-    )
-
-
-def delay_movement_pcs_neural_extension_retraction(model_name, average=True):
-    delay_movement_pcs(
-        model_name,
-        "extension_retraction",
-        "h",
-        average=average,
-    )
-
-
-def run_all_neural_delay_movement_pcs(model_name):
-    delay_movement_pcs_neural_extension(model_name)
-    delay_movement_pcs_neural_extension_retraction(model_name)
-
-
-def run_all_neural_delay_movement_pcs_noaverage(model_name):
-    delay_movement_pcs_neural_extension(model_name, average=False)
-    delay_movement_pcs_neural_extension_retraction(model_name, average=False)
 
 
 def run_all_neural_epoch_pcs_transfer(model_name):
-    stable_pcs_neural_extension(model_name, add_new_rule_inputs=True)
-    delay_pcs_neural_extension(model_name, add_new_rule_inputs=True)
-    movement_pcs_neural_extension(model_name, add_new_rule_inputs=True)
-    hold_pcs_neural_extension(model_name, add_new_rule_inputs=True)
-    stable_pcs_neural_extension_retraction(model_name, add_new_rule_inputs=True)
-    delay_pcs_neural_extension_retraction(model_name, add_new_rule_inputs=True)
-    extension_pcs_neural_extension_retraction(model_name, add_new_rule_inputs=True)
-    retraction_pcs_neural_extension_retraction(model_name, add_new_rule_inputs=True)
-    hold_pcs_neural_extension_retraction(model_name, add_new_rule_inputs=True)
-
-
-def stable_pcs_muscle_extension(model_name, add_new_rule_inputs=False, plot_3d=False):
-    epoch_pcs(
-        model_name,
-        "stable",
-        "extension",
-        "muscle_acts",
-        add_new_rule_inputs=add_new_rule_inputs,
-        plot_3d=plot_3d,
+    delay_primitives_neural_extension(model_name, add_new_rule_inputs=True)
+    movement_primitives_neural_extension(model_name, add_new_rule_inputs=True)
+    delay_primitives_neural_extension_retraction(model_name, add_new_rule_inputs=True)
+    extension_primitives_neural_extension_retraction(
+        model_name, add_new_rule_inputs=True
+    )
+    retraction_primitives_neural_extension_retraction(
+        model_name, add_new_rule_inputs=True
     )
 
 
-def delay_pcs_muscle_extension(model_name, add_new_rule_inputs=False, plot_3d=False):
-    epoch_pcs(
+def delay_primitives_muscle_extension(
+    model_name, use_tdr=True, add_new_rule_inputs=False, plot_3d=False
+):
+    plot_primitive_axes(
         model_name,
         "delay",
         "extension",
         "muscle_acts",
+        use_tdr=use_tdr,
         add_new_rule_inputs=add_new_rule_inputs,
         plot_3d=plot_3d,
     )
 
 
-def movement_pcs_muscle_extension(model_name, add_new_rule_inputs=False, plot_3d=False):
-    epoch_pcs(
+def movement_primitives_muscle_extension(
+    model_name, use_tdr=True, add_new_rule_inputs=False, plot_3d=False
+):
+    plot_primitive_axes(
         model_name,
         "extension",
         "extension",
         "muscle_acts",
+        use_tdr=use_tdr,
         add_new_rule_inputs=add_new_rule_inputs,
         plot_3d=plot_3d,
     )
 
 
-def hold_pcs_muscle_extension(model_name, add_new_rule_inputs=False, plot_3d=False):
-    epoch_pcs(
+def hold_primitives_muscle_extension(
+    model_name, use_tdr=True, add_new_rule_inputs=False, plot_3d=False
+):
+    plot_primitive_axes(
         model_name,
         "hold",
         "extension",
         "muscle_acts",
+        use_tdr=use_tdr,
         add_new_rule_inputs=add_new_rule_inputs,
         plot_3d=plot_3d,
     )
 
 
-def stable_pcs_muscle_extension_retraction(
-    model_name, add_new_rule_inputs=False, plot_3d=False
+def delay_primitives_muscle_extension_retraction(
+    model_name, use_tdr=True, add_new_rule_inputs=False, plot_3d=False
 ):
-    epoch_pcs(
-        model_name,
-        "stable",
-        "extension_retraction",
-        "muscle_acts",
-        add_new_rule_inputs=add_new_rule_inputs,
-        plot_3d=plot_3d,
-    )
-
-
-def delay_pcs_muscle_extension_retraction(
-    model_name, add_new_rule_inputs=False, plot_3d=False
-):
-    epoch_pcs(
+    plot_primitive_axes(
         model_name,
         "delay",
         "extension_retraction",
         "muscle_acts",
+        use_tdr=use_tdr,
         add_new_rule_inputs=add_new_rule_inputs,
         plot_3d=plot_3d,
     )
 
 
-def extension_pcs_muscle_extension_retraction(
-    model_name, add_new_rule_inputs=False, plot_3d=False
+def extension_primitives_muscle_extension_retraction(
+    model_name, use_tdr=True, add_new_rule_inputs=False, plot_3d=False
 ):
-    epoch_pcs(
+    plot_primitive_axes(
         model_name,
         "extension",
         "extension_retraction",
         "muscle_acts",
+        use_tdr=use_tdr,
         add_new_rule_inputs=add_new_rule_inputs,
         plot_3d=plot_3d,
     )
 
 
-def retraction_pcs_muscle_extension_retraction(
-    model_name, add_new_rule_inputs=False, plot_3d=False
+def retraction_primitives_muscle_extension_retraction(
+    model_name, use_tdr=True, add_new_rule_inputs=False, plot_3d=False
 ):
-    epoch_pcs(
+    plot_primitive_axes(
         model_name,
         "retraction",
         "extension_retraction",
         "muscle_acts",
+        use_tdr=use_tdr,
         add_new_rule_inputs=add_new_rule_inputs,
         plot_3d=plot_3d,
     )
 
 
-def hold_pcs_muscle_extension_retraction(
-    model_name, add_new_rule_inputs=False, plot_3d=False
-):
-    epoch_pcs(
-        model_name,
-        "hold",
-        "extension_retraction",
-        "muscle_acts",
-        add_new_rule_inputs=add_new_rule_inputs,
-        plot_3d=plot_3d,
-    )
+def run_all_muscle_epoch_tdr(model_name):
+    delay_primitives_muscle_extension(model_name)
+    movement_primitives_muscle_extension(model_name)
+    hold_primitives_muscle_extension(model_name)
 
 
 def run_all_muscle_epoch_pcs(model_name):
-    stable_pcs_muscle_extension(model_name)
-    delay_pcs_muscle_extension(model_name)
-    movement_pcs_muscle_extension(model_name)
-    hold_pcs_muscle_extension(model_name)
-    stable_pcs_muscle_extension_retraction(model_name)
-    delay_pcs_muscle_extension_retraction(model_name)
-    extension_pcs_muscle_extension_retraction(model_name)
-    retraction_pcs_muscle_extension_retraction(model_name)
-    hold_pcs_muscle_extension_retraction(model_name)
-
-
-################### Task Metric Experiments ################################
-
-
-def plot_trajectory_metric_bar_h(model_name):
-    trajectory_metric_bar_plot(model_name, "h")
-
-
-def plot_trajectory_metric_bar_m(model_name):
-    trajectory_metric_bar_plot(model_name, "muscle")
-
-
-def plot_shape_dists(model_name):
-    exp_path = f"results/{model_name}/compositionality/alignment"
-
-    all_subsets_h, _, all_metrics_h = gather_all_traj_metrics(model_name, "h")
-    all_subsets_m, _, all_metrics_m = gather_all_traj_metrics(model_name, "muscle")
-
-    all_shapes_h = convert_motif_dict_to_list(
-        [key for key in all_subsets_h.keys()], all_metrics_h["shapes"]
-    )
-    all_shapes_muscle = convert_motif_dict_to_list(
-        [key for key in all_subsets_m.keys()], all_metrics_m["shapes"]
-    )
-
-    bins = tuple(np.linspace(0, 1, 15))
-    weights_data_h = np.ones_like(all_shapes_h) / len(all_shapes_h)
-    weights_data_muscle = np.ones_like(all_shapes_muscle) / len(all_shapes_muscle)
-    plt.hist(all_shapes_h, color="blue", alpha=0.5, bins=bins, weights=weights_data_h)
-    plt.hist(
-        all_shapes_muscle,
-        color="purple",
-        alpha=0.5,
-        bins=bins,
-        weights=weights_data_muscle,
-    )
-    plt.axvline(
-        sum(all_shapes_h) / len(all_shapes_h),
-        color="blue",
-        linestyle="dashed",
-        linewidth=2,
-    )
-    plt.axvline(
-        sum(all_shapes_muscle) / len(all_shapes_muscle),
-        color="purple",
-        linestyle="dashed",
-        linewidth=2,
-    )
-    plt.xlim([0, 1])
-    save_fig(os.path.join(exp_path, "movement", "neural_muscle_shape_dists"), eps=True)
-
-
-def plot_angle_dists(model_name):
-    exp_path = f"results/{model_name}/compositionality/alignment"
-
-    all_subsets_h, _, all_metrics_h = gather_all_traj_metrics(model_name, "h")
-    all_subsets_m, _, all_metrics_m = gather_all_traj_metrics(model_name, "muscle")
-
-    angle_h_dist = convert_motif_dict_to_list(
-        [key for key in all_subsets_h.keys()], all_metrics_h["angles"]
-    )
-    angle_muscle_dist = convert_motif_dict_to_list(
-        [key for key in all_subsets_m.keys()], all_metrics_m["angles"]
-    )
-
-    bins = tuple(np.linspace(0, 1.5, 15))
-    weights_data_h = np.ones_like(angle_h_dist) / len(angle_h_dist)
-    weights_data_muscle = np.ones_like(angle_muscle_dist) / len(angle_muscle_dist)
-    plt.hist(angle_h_dist, color="blue", alpha=0.5, bins=bins, weights=weights_data_h)
-    plt.hist(
-        angle_muscle_dist,
-        color="purple",
-        alpha=0.5,
-        bins=bins,
-        weights=weights_data_muscle,
-    )
-    plt.axvline(
-        sum(angle_h_dist) / len(angle_h_dist),
-        color="blue",
-        linestyle="dashed",
-        linewidth=2,
-    )
-    plt.axvline(
-        sum(angle_muscle_dist) / len(angle_muscle_dist),
-        color="purple",
-        linestyle="dashed",
-        linewidth=2,
-    )
-    plt.xlim([0, 1.5])
-    save_fig(os.path.join(exp_path, "movement", "neural_muscle_angle_dists"), eps=True)
-
-
-def plot_metric_scatter_h(model_name):
-    plot_metric_scatter(model_name, "h")
-
-
-def plot_metric_scatter_m(model_name):
-    plot_metric_scatter(model_name, "muscle")
+    delay_primitives_muscle_extension(model_name, use_tdr=False)
+    movement_primitives_muscle_extension(model_name, use_tdr=False)
+    delay_primitives_muscle_extension_retraction(model_name, use_tdr=False)
+    extension_primitives_muscle_extension_retraction(model_name, use_tdr=False)
+    retraction_primitives_muscle_extension_retraction(model_name, use_tdr=False)
 
 
 #################### Composite Input Experiments ###########################3
@@ -528,7 +329,7 @@ def plot_composite_input_loss(model_name):
     for e, env in enumerate(trial_data):
         loss = trial_data[env]["test_loss"]
         ax.plot(loss, linewidth=4, color=colors_envs[e], alpha=0.75)
-    save_fig(os.path.join(exp_path, "optimization_losses"), eps=False)
+    save_fig(os.path.join(exp_path, "optimization_losses"), eps=True)
 
 
 # Get the loss from every composite input on each environment and get the heat map
@@ -543,26 +344,67 @@ def plot_composite_input_heat_map(model_name):
         im = ax.imshow(rule_input, cmap="RdBu", vmin=2, vmax=-2)
         _ = fig.colorbar(im, ax=ax, fraction=0.07, pad=0.04)
         fig.tight_layout()
-        save_fig(os.path.join(exp_path, f"extension_heat_map_{env}"), eps=False)
+        save_fig(os.path.join(exp_path, f"extension_heat_map_{env}"), eps=True)
 
 
 # Get the loss from every composite input on each environment and get the heat map
 def plot_composite_input_kinematics(model_name):
-    def plot_env_kinematics(xy):
+    def plot_env_kinematics(standard_xy, composite_xy):
         _, ax = empty_2d_ax()
-        for i, batch in enumerate(xy):
-            ax.plot(batch[:, 0], batch[:, 1], linewidth=4, color=colors[i])
-            ax.scatter(batch[0, 0], batch[0, 1], s=250, marker="^", color=colors[i])
-            ax.scatter(batch[-1, 0], batch[-1, 1], s=250, marker="X", color=colors[i])
+        for i, batch in enumerate(standard_xy):
+            ax.plot(
+                batch[:, 0],
+                batch[:, 1],
+                linewidth=3,
+                color=colors[i],
+                alpha=0.5,
+                linestyle=":",
+                zorder=1,
+            )
+
+        for i, batch in enumerate(composite_xy):
+            ax.plot(
+                batch[:, 0],
+                batch[:, 1],
+                linewidth=4,
+                color=colors[i],
+                zorder=2,
+            )
+            ax.scatter(
+                batch[0, 0],
+                batch[0, 1],
+                s=250,
+                marker="^",
+                color=colors[i],
+                zorder=3,
+            )
+            ax.scatter(
+                batch[-1, 0],
+                batch[-1, 1],
+                s=250,
+                marker="X",
+                color=colors[i],
+                zorder=3,
+            )
 
     exp_path = f"results/{model_name}/compositionality/composite_rule_inputs/kinematics"
-    load_name = f"checkpoints/{model_name}/composite_rule_inputs.pkl"
+    model_path = f"checkpoints/{model_name}"
+    load_name = os.path.join(model_path, "composite_rule_inputs.pkl")
     trial_data = load_pickle(load_name)
+    test = Test(model_path, model_name)
     colors = plt.cm.inferno(np.linspace(0, 1, 8))
+    options = {
+        "batch_size": 8,
+        "reach_conds": np.arange(0, 32, 4),
+        "speed_cond": 1,
+        "deterministic": True,
+        "custom_delay": 150,
+    }
 
-    for env in extension_dict:
-        plot_env_kinematics(trial_data[env]["xy"])
-        save_fig(os.path.join(exp_path, f"extension_kinematics_{env}"), eps=False)
+    for env_name, env in extension_dict.items():
+        standard_trial = test.trial(options, env)
+        plot_env_kinematics(standard_trial["xy"], trial_data[env_name]["xy"])
+        save_fig(os.path.join(exp_path, f"extension_kinematics_{env_name}"), eps=True)
 
 
 def plot_composite_input_init(model_name):
@@ -573,8 +415,9 @@ def plot_composite_input_init(model_name):
 
     # TODO fix this
     env_hs, _ = get_epoch_act(
-        model_name, "delay", "extension", delay_cond=2, batch_size=32
+        model_name, "delay", "extension", "h", delay_cond=2, batch_size=32
     )
+
     env_hs = np.concatenate(env_hs)
     epoch_pca = PCA(n_components=3)
     epoch_pca.fit(env_hs)
@@ -582,7 +425,6 @@ def plot_composite_input_init(model_name):
     _, ax = ax_3d_no_grid()
     for e, env in enumerate(extension_dict):
         delay_start, delay_end = delay_bounds(trial_data[env])
-
         composite_h = trial_data[env]["h"][:, delay_start:delay_end]
         composite_h = composite_h.mean(dim=0)
 
@@ -630,6 +472,129 @@ def plot_composite_input_init(model_name):
     save_fig(os.path.join(exp_path, "extension_init_all"), eps=False)
 
 
+def _model_name_from_checkpoint(model_path):
+    return os.path.basename(os.path.normpath(model_path))
+
+
+def _to_numpy(data):
+    if hasattr(data, "detach"):
+        return data.detach().cpu().numpy()
+    return np.asarray(data)
+
+
+def _kinematic_l1_loss(x1, x2):
+    x1 = _to_numpy(x1)
+    x2 = _to_numpy(x2)
+    return np.mean(np.sum(np.abs(x1 - x2), axis=-1))
+
+
+def composite_input_kinematic_loss_difference():
+    """
+    Compare standard-rule and composite-rule kinematic losses for four models.
+
+    For each model, this runs the five extension tasks with speed_cond=1 and
+    eight directions, matching the composite-input optimization setup. The bar
+    value is standard-rule L1 loss minus composite-rule L1 loss, averaged across
+    extension tasks. Positive values mean the composite input reduced kinematic
+    error relative to the standard rule input.
+    """
+    model_paths = [
+        "checkpoints/rnn256_softplus_latest",
+        "checkpoints/rnn256_softplus_nofeedback",
+        "checkpoints/rnn256_softplus_muscle_act_feedback_multitask",
+        "checkpoints/rnn256_softplus_muscle_act_feedback",
+    ]
+    model_labels = [
+        "feedback",
+        "no feedback",
+        "muscle act feedback multitask",
+        "muscle act feedback",
+    ]
+    model_colors = {
+        "feedback": "#4C78A8",
+        "muscle act feedback": "#72B7B2",
+        "muscle act feedback multitask": "#E45756",
+        "no feedback": "#7F6AAD",
+    }
+    colors = [model_colors[model_label] for model_label in model_labels]
+    options = {
+        "batch_size": 8,
+        "reach_conds": np.arange(0, 32, 4),
+        "speed_cond": 1,
+        "deterministic": True,
+        "custom_delay": 150,
+    }
+
+    mean_differences = []
+    std_differences = []
+    model_differences = []
+    per_model_results = {}
+
+    for model_path, model_label in zip(model_paths, model_labels):
+        model_name = _model_name_from_checkpoint(model_path)
+        test = Test(model_path, model_name)
+        composite_data = load_pickle(
+            os.path.join(model_path, "composite_rule_inputs.pkl")
+        )
+        env_results = {}
+
+        for env_name, env in extension_dict.items():
+            standard_trial = test.trial(options, env)
+            composite_rule_input = composite_data[env_name]["rule_input"]
+            composite_trial = test.trial(options, env, rule_input=composite_rule_input)
+
+            loss = _kinematic_l1_loss(standard_trial["xy"], composite_trial["xy"])
+            env_results[env_name] = loss
+
+        per_model_results[model_label] = env_results
+        env_differences = np.array([env_result for env_result in env_results.values()])
+        model_differences.append(env_differences)
+        mean_differences.append(env_differences.mean())
+        std_differences.append(env_differences.std())
+
+    baseline_differences = model_differences[0]
+    for model_label, env_differences in zip(model_labels[1:], model_differences[1:]):
+        _, p_value = scipy.stats.ttest_rel(baseline_differences, env_differences)
+        if p_value < 0.001:
+            pvalue_str = f"***, {p_value}"
+        elif p_value < 0.01:
+            pvalue_str = f"**, {p_value}"
+        elif p_value < 0.05:
+            pvalue_str = f"*, {p_value}"
+        else:
+            pvalue_str = f"Not Significant, {p_value}"
+        print(f"baseline vs {model_label} p-value: {pvalue_str}")
+
+    fig, ax = standard_2d_ax(w=5, h=4)
+    x = np.arange(len(model_paths))
+    ax.bar(
+        x,
+        mean_differences,
+        yerr=std_differences,
+        color=colors,
+        capsize=4,
+    )
+    ax.axhline(0, color="black", linewidth=1)
+    ax.axhline(mean_differences[0], color="grey", linestyle="--", linewidth=2)
+    ax.set_ylim(0, 0.04)
+    ax.set_xticks([])
+    ax.set_yticks([0, 0.03])
+    ax.set_yticklabels(["0", "0.03"])
+    ax.set_ylabel("")
+
+    save_fig(
+        os.path.join(
+            "results",
+            "compositionality",
+            "composite_rule_inputs",
+            "kinematic_loss_difference",
+        ),
+        eps=True,
+    )
+
+    return per_model_results
+
+
 #################### Sequential input experiments ####################
 
 
@@ -653,12 +618,10 @@ if __name__ == "__main__":
         run_all_neural_epoch_pcs_noaverage(args.model_name)
     elif args.experiment == "run_all_neural_epoch_pcs_noaverage_3d":
         run_all_neural_epoch_pcs_noaverage_3d(args.model_name)
-    elif args.experiment == "run_all_neural_delay_movement_pcs":
-        run_all_neural_delay_movement_pcs(args.model_name)
-    elif args.experiment == "run_all_neural_delay_movement_pcs_noaverage":
-        run_all_neural_delay_movement_pcs_noaverage(args.model_name)
     elif args.experiment == "run_all_muscle_epoch_pcs":
         run_all_muscle_epoch_pcs(args.model_name)
+    elif args.experiment == "run_all_muscle_epoch_tdr":
+        run_all_muscle_epoch_tdr(args.model_name)
 
     # composite input optimization experiments
 
@@ -672,6 +635,8 @@ if __name__ == "__main__":
         plot_composite_input_kinematics(args.model_name)
     elif args.experiment == "plot_composite_input_init":
         plot_composite_input_init(args.model_name)
+    elif args.experiment == "composite_input_kinematic_loss_difference":
+        composite_input_kinematic_loss_difference()
 
     # sequential rule input experiments
 
@@ -713,20 +678,6 @@ if __name__ == "__main__":
 
     elif args.experiment == "task_similarity_classification":
         task_similarity_classification(args.model_name)
-
-    elif args.experiment == "composite_rule_input_heat_map":
-        composite_rule_input_heat_map(args.model_name)
-    elif args.experiment == "composite_rule_input_kinematics":
-        composite_rule_input_kinematics(args.model_name)
-    elif args.experiment == "composite_input_init":
-        composite_input_init(args.model_name)
-    elif args.experiment == "composite_input_loss":
-        composite_input_loss(args.model_name)
-    elif args.experiment == "run_composite_input_optimization":
-        run_composite_input_optimization(args.model_name)
-
-    elif args.experiment == "run_all_sequential_rule_inputs":
-        run_all_sequential_rule_inputs(args.model_name)
 
     else:
         raise ValueError("Experiment not in this file")

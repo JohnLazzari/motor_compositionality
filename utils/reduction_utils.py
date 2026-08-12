@@ -38,6 +38,16 @@ def _direction_batches(batch_size, speed_cond=5, direction_cond=None):
     }
 
 
+def _get_offset(epoch):
+    if epoch == "delay":
+        offset = 0
+    elif epoch == "movement":
+        offset = 20
+    else:
+        raise ValueError
+    return offset
+
+
 def _get_pcs_direction(model_name, epoch, env, system, options):
     """
     Get PCs and activity for network across different direction conditions
@@ -69,12 +79,7 @@ def _get_pcs_direction(model_name, epoch, env, system, options):
     else:
         raise ValueError
 
-    if epoch == "delay":
-        offset = 0
-    elif epoch == "movement":
-        offset = 15
-    else:
-        raise ValueError
+    offset = _get_offset(epoch)
 
     env_h = test.get_epoch(trial_data, epoch, mode, offset=offset)
 
@@ -84,7 +89,7 @@ def _get_pcs_direction(model_name, epoch, env, system, options):
     return pca_3d, env_h
 
 
-def _get_pcs_speeds(model_name, epoch, env, system, direction_cond=0):
+def _get_pcs_speeds(model_name, epoch, env, system, direction_cond=0, use_offset=True):
     """
     Get PCs and activity for network across different speed conditions
     at a particular direction
@@ -118,7 +123,12 @@ def _get_pcs_speeds(model_name, epoch, env, system, direction_cond=0):
         options = _direction_batches(1, speed_cond=s, direction_cond=direction_cond)
         trial_data = test.trial(options, env_dict[env])
 
-        env_h = test.get_epoch(trial_data, epoch, mode)
+        if use_offset:
+            offset = _get_offset(epoch)
+        else:
+            offset = 0
+
+        env_h = test.get_epoch(trial_data, epoch, mode, offset=offset)
         env_h = env_h.squeeze(0)
         speed_conds.append(env_h)
 
@@ -126,7 +136,7 @@ def _get_pcs_speeds(model_name, epoch, env, system, direction_cond=0):
     interpolated_speed_conds = []
     for speed_cond in speed_conds:
         interpolated_speed_conds.append(
-            interpolate_trial(speed_cond, speed_conds[-1].shape[1])
+            interpolate_trial(speed_cond, speed_conds[-1].shape[0])
         )
     interpolated_speed_conds = torch.stack(interpolated_speed_conds)
 
@@ -153,14 +163,15 @@ def plot_pca3d(model_name, epoch, system, condition):
 
         if condition == "direction":
             pca_3d, env_h = _get_pcs_direction(model_name, epoch, env, system, options)
+            colors = plt.cm.inferno(np.linspace(0, 1, env_h.shape[0]))
         elif condition == "speed":
             pca_3d, env_h = _get_pcs_speeds(
                 model_name, epoch, env, system, direction_cond=0
             )
+            colors = plt.cm.plasma(np.linspace(0, 1, env_h.shape[0]))
         else:
             raise ValueError
 
-        colors = plt.cm.inferno(np.linspace(0, 1, env_h.shape[0]))
         fig, ax = ax_3d_no_grid()
 
         all_proj = pca_3d.transform(env_h.reshape((-1, env_h.shape[-1])))
@@ -301,11 +312,12 @@ def plot_jpcs(model_name, epoch):
     exp_path = f"results/{model_name}/pca"
 
     for env in env_dict:
-        _, env_h = _get_pcs_speeds(model_name, epoch, env, "neural", direction_cond=4)
+        _, env_h = _get_pcs_speeds(
+            model_name, epoch, env, "neural", direction_cond=4, use_offset=False
+        )
 
         jpca = JPCA()
-        formatted_data = [np.array(condition) for condition in env_h]
-        jpca.fit(formatted_data)
+        formatted_data = [np.array(condition[:12]) for condition in env_h]
 
         projected, _, _, _ = jpca.fit(formatted_data)
 

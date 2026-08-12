@@ -58,6 +58,25 @@ MULTITASK_MODEL_ENV = {
     "InvFigure8": "rnn256_softplus_latest",
 }
 
+MULTITASK_MODEL_ENV_NO_FEEDBACK = {
+    "Reach": "rnn256_softplus_nofeedback",
+    "ClkCurvedReach": "rnn256_softplus_nofeedback",
+    "CClkCurvedReach": "rnn256_softplus_nofeedback",
+    "Sinusoid": "rnn256_softplus_nofeedback",
+    "InvSinusoid": "rnn256_softplus_nofeedback",
+    "ReachBack": "rnn256_softplus_nofeedback",
+    "ClkCycle": "rnn256_softplus_nofeedback",
+    "CClkCycle": "rnn256_softplus_nofeedback",
+    "Figure8": "rnn256_softplus_nofeedback",
+    "InvFigure8": "rnn256_softplus_nofeedback",
+}
+
+
+def _to_numpy(data):
+    if hasattr(data, "detach"):
+        return data.detach().cpu().numpy()
+    return np.asarray(data)
+
 
 def collect_muscle_data(model_dict, save_name):
     """Collect muscle data from one task-specific RNN per matching environment."""
@@ -74,7 +93,7 @@ def collect_muscle_data(model_dict, save_name):
     }
 
     for env_name, model_name in tqdm.tqdm(
-        model_dict.items(), desc="Collecting individual RNN muscle data"
+        model_dict.items(), desc="Collecting RNN muscle data"
     ):
         model_path = os.path.join("checkpoints", model_name)
         test = Test(model_path, model_name)
@@ -116,10 +135,8 @@ def collect_muscle_data_feedback_multitask():
     collect_muscle_data(MULTITASK_MODEL_ENV, "rnn256_softplus_latest")
 
 
-def _to_numpy(data):
-    if hasattr(data, "detach"):
-        return data.detach().cpu().numpy()
-    return np.asarray(data)
+def collect_muscle_data_nofeedback_multitask():
+    collect_muscle_data(MULTITASK_MODEL_ENV_NO_FEEDBACK, "rnn256_softplus_nofeedback")
 
 
 def iter_muscle_conditions(muscle_data):
@@ -132,29 +149,33 @@ def iter_muscle_conditions(muscle_data):
                     yield env_name, int(speed), int(delay_cond), delay_data
 
 
-def _plot_muscle_activity(muscle_acts, title, save_path):
+def _plot_muscle_activity(muscle_acts, save_path):
     fig, muscle_ax = plt.subplots(1, 1, figsize=(8, 4), sharex=True)
     colors = plt.cm.tab10(np.linspace(0, 1, muscle_acts.shape[-1]))
     for muscle_idx, color in enumerate(colors):
         muscle_ax.plot(
             muscle_acts[:, :, muscle_idx].T,
             color=color,
-            linewidth=0.6,
-            alpha=0.12,
+            linewidth=3,
+            alpha=0.1,
         )
         muscle_ax.plot(
             muscle_acts[:, :, muscle_idx].mean(axis=0),
             color=color,
-            linewidth=2,
+            linewidth=4,
             label=f"muscle {muscle_idx}",
         )
-    muscle_ax.set_ylabel("muscle", rotation=0, labelpad=25, va="center")
-    muscle_ax.set_xlabel("timestep")
+
+    last_timestep = muscle_acts.shape[1] - 1
+    muscle_ax.set_xlim(0, last_timestep)
+    muscle_ax.set_ylim(0, 1)
+    muscle_ax.set_xticks([0, last_timestep + 1])
+    muscle_ax.set_yticks([0, 1])
+    muscle_ax.tick_params(axis="both", labelsize=24)
     muscle_ax.spines["top"].set_visible(False)
     muscle_ax.spines["right"].set_visible(False)
     muscle_ax.legend(frameon=False, ncol=3, fontsize=8)
-    fig.suptitle(title)
-    save_fig(save_path)
+    save_fig(save_path, eps=True)
 
 
 def plot_muscle_data(model_name):
@@ -169,11 +190,9 @@ def plot_muscle_data(model_name):
         muscle_acts = _to_numpy(data["muscle_acts"])
 
         suffix = f"{env_name}_speed{speed}"
-        title = f"{env_name} speed {speed}"
         if delay_cond is not None:
             suffix = f"{suffix}_delay{delay_cond}"
-            title = f"{title} delay {delay_cond}"
-        _plot_muscle_activity(muscle_acts, title, os.path.join(save_path, suffix))
+        _plot_muscle_activity(muscle_acts, os.path.join(save_path, suffix))
 
 
 def plot_model_muscle_activity(model_name, direction_step=4, delay_cond=1):
@@ -196,9 +215,8 @@ def plot_model_muscle_activity(model_name, direction_step=4, delay_cond=1):
             }
             trial_data = test.trial(options, env)
             muscle_acts = _to_numpy(trial_data["muscle_acts"])
-            title = f"{env_name} speed {speed} delay {delay_cond}"
             suffix = f"{env_name}_speed{speed}_delay{delay_cond}"
-            _plot_muscle_activity(muscle_acts, title, os.path.join(save_path, suffix))
+            _plot_muscle_activity(muscle_acts, os.path.join(save_path, suffix))
 
 
 if __name__ == "__main__":
@@ -211,6 +229,8 @@ if __name__ == "__main__":
         collect_muscle_data_nofeedback()
     elif args.experiment == "collect_muscle_data_feedback_multitask":
         collect_muscle_data_feedback_multitask()
+    elif args.experiment == "collect_muscle_data_nofeedback_multitask":
+        collect_muscle_data_nofeedback_multitask()
     elif args.experiment == "plot_muscle_data":
         plot_muscle_data(args.model_name)
     elif args.experiment == "plot_model_muscle_activity":

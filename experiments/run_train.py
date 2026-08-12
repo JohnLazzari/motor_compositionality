@@ -716,7 +716,7 @@ def train_gru256():
 
 
 def train_rnn256_softplus_muscle_act_feedback():
-    mult_train = MultitaskTrainer(data_driven=True)
+    mult_train = MultitaskTrainer(data_driven=True, epochs=200_000)
     model_path = "checkpoints/rnn256_softplus_muscle_act_feedback"
     model_file = "rnn256_softplus_muscle_act_feedback.pth"
     data_path = "checkpoints/individual_rnns/muscle_act_data.pkl"
@@ -725,7 +725,7 @@ def train_rnn256_softplus_muscle_act_feedback():
 
 
 def train_rnn256_softplus_muscle_act_feedback_multitask():
-    mult_train = MultitaskTrainer(data_driven=True)
+    mult_train = MultitaskTrainer(data_driven=True, epochs=200_000)
     model_path = "checkpoints/rnn256_softplus_muscle_act_feedback_multitask"
     model_file = "rnn256_softplus_muscle_act_feedback_multitask.pth"
     data_path = "checkpoints/rnn256_softplus/muscle_act_data.pkl"
@@ -734,7 +734,9 @@ def train_rnn256_softplus_muscle_act_feedback_multitask():
 
 
 def train_rnn256_softplus_muscle_act_nofeedback():
-    mult_train = MultitaskTrainer(data_driven=True, zero_feedback=True, inp_size=14)
+    mult_train = MultitaskTrainer(
+        data_driven=True, zero_feedback=True, inp_size=14, epochs=200_000
+    )
     model_path = "checkpoints/rnn256_softplus_muscle_act_nofeedback"
     model_file = "rnn256_softplus_muscle_act_nofeedback.pth"
     data_path = "checkpoints/individual_rnns_nofeedback/muscle_act_data.pkl"

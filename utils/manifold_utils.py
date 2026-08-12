@@ -22,11 +22,13 @@ from sklearn.cross_decomposition import CCA
 from modules.test import Test
 from utils.exp_utils import (
     env_dict,
+    extension_dict,
     retraction_dict,
     subset_tasks,
     retraction_tasks,
     extension_tasks,
     extension_retraction_tasks,
+    all_extension_combinations,
     pvalues,
     unique_pairs_dict,
     distances_from_combinations,
@@ -38,7 +40,7 @@ from utils.exp_utils import (
 plt.rcParams.update({"font.size": 18})  # Sets default font size for all text
 
 
-def _default_analysis_options(batch_size=32, reach_step=1, delay_cond=0, speed_cond=5):
+def _default_analysis_options(batch_size=32, reach_step=1, delay_cond=0, speed_cond=1):
     """Return the standard option dictionary used for manifold test trials."""
     return {
         "batch_size": batch_size,
@@ -127,7 +129,9 @@ def _movement_data(test, options, mode):
 def _task_combinations(test, options, mode):
     """Return all unique task-pair combinations for movement-epoch data."""
     trial_data_mode = _movement_data(test, options, mode)
-    combination_labels = list(itertools.combinations(trial_data_mode, 2))
+    extension_combination_labels = list(itertools.combinations(extension_dict, 2))
+    retraction_combination_labels = list(itertools.combinations(retraction_dict, 2))
+    combination_labels = [*extension_combination_labels, *retraction_combination_labels]
     return unique_pairs(combination_labels, trial_data_mode)
 
 
@@ -383,13 +387,7 @@ def gather_vaf_ratio(model_name, system, comparison):
 
     mode, _ = _system_mode(system)
 
-    if comparison == "epoch":
-        # Preserve original behavior: epoch VAF comparisons always used hidden
-        # activity, regardless of the requested system.
-        combinations = _comparison_combinations(test, comparison, "h")
-    else:
-        combinations = _comparison_combinations(test, comparison, mode)
-
+    combinations = _comparison_combinations(test, comparison, mode)
     vaf_ratio_list, vaf_ratio_control = compute_vaf_ratio(
         combinations, mode, test.hid_size
     )
@@ -398,14 +396,23 @@ def gather_vaf_ratio(model_name, system, comparison):
 
 
 def plot_vaf_ratio(
-    vaf_ratio_list, vaf_ratio_control, color="purple", control_color="grey"
+    vaf_ratio_list, vaf_ratio_control, color="purple", control_color="grey", label=None
 ):
     """Plot VAF-ratio histogram with a random-control mean reference line."""
-    bins = tuple(np.linspace(0, 1, 15))
+    bins = tuple(np.linspace(0, 1, 25))
     weights_data = np.ones_like(vaf_ratio_list) / len(vaf_ratio_list)
+    data_mean = sum(vaf_ratio_list) / len(vaf_ratio_list)
     control_mean = sum(vaf_ratio_control) / len(vaf_ratio_control)
-    plt.hist(vaf_ratio_list, bins=bins, weights=weights_data, color=color, alpha=0.75)
+    plt.hist(
+        vaf_ratio_list,
+        bins=bins,
+        weights=weights_data,
+        color=color,
+        alpha=0.75,
+        label=label,
+    )
     plt.axvline(control_mean, color=control_color, linestyle="dashed")
+    plt.axvline(data_mean, color=color, linestyle="dashed")
     plt.xlim(0, 1)
 
     # Access current axes and hide top/right spines
@@ -480,7 +487,6 @@ def network_muscle_mode_similarity(model_name):
     model_path = f"checkpoints/{model_name}"
     test = Test(model_path, model_name)
     exp_path = f"results/{model_name}/pc_angles"
-    baseline_data = []
 
     # Get variance of units across tasks and save to pickle file in model directory
     # Doing so across rules only
@@ -503,10 +509,10 @@ def network_muscle_mode_similarity(model_name):
     combinations_mas = list(itertools.combinations(trial_data_mas, 2))
 
     angles_list_h, control_array_h = compute_principal_angles(
-        combinations_h, baseline_data, "h", test.hid_size
+        combinations_h, "h", test.hid_size
     )
     angles_list_m, control_array_m = compute_principal_angles(
-        combinations_mas, baseline_data, "muscle_acts", 6
+        combinations_mas, "muscle_acts", 6
     )
 
     angles_list_h = np.stack(angles_list_h)
@@ -643,7 +649,7 @@ def _plot_metric_bar(combinations, metric, exp_path, metric_name, combination_co
     pvalues(combination_list, combination_data, metric_name)
 
 
-def _gather_env_pairs_from_trial(model_name, system, options):
+def _gather_env_pairs_from_trial(model_name, system, options, combination_type="all"):
     """Collect movement activity and pairwise task combinations for one model.
 
     Retraction tasks are split into first-half and second-half movement segments
@@ -652,39 +658,52 @@ def _gather_env_pairs_from_trial(model_name, system, options):
     model_path = f"checkpoints/{model_name}"
     test = Test(model_path, model_name)
 
-    assert system == "h" or system == "muscle"
+    assert system == "h" or system == "muscle_acts"
 
-    trial_data = {}
+    all_trial_data = {}
     for env in env_dict:
         trial_data = test.trial(options, env_dict[env])
         mov_beg, mov_end = mov_bounds(trial_data)
 
         if env in retraction_dict:
             halfway = int((mov_beg + mov_end) / 2)
-            trial_data[env + "1"] = trial_data[system][:, mov_beg:halfway]
-            trial_data[env + "2"] = trial_data[system][:, halfway:mov_end]
+            all_trial_data[env + "1"] = trial_data[system][:, mov_beg:halfway]
+            all_trial_data[env + "2"] = trial_data[system][:, halfway:mov_end]
         else:
-            trial_data[env] = trial_data[system][:, mov_beg:mov_end]
+            all_trial_data[env] = trial_data[system][:, mov_beg:mov_end]
 
     # Get all unique pairs of unit activity across tasks
-    combination_labels = list(itertools.combinations(trial_data.keys(), 2))
-    combinations = unique_pairs_dict(combination_labels, trial_data)
-    return trial_data, combinations, combination_labels
+
+    """
+    Here I changed the pairing a bit, one of them does all extensions and retractions but no 
+    extension and retraction pairs. The other does all possible combinations of extensions and
+    retraction pairs.
+    """
+
+    if combination_type == "all":
+        combination_labels = list(itertools.combinations(all_trial_data.keys(), 2))
+    elif combination_type == "similar_pairs":
+        combination_labels = [*all_extension_combinations, *retraction_tasks]
+    else:
+        raise ValueError
+
+    combinations = unique_pairs_dict(combination_labels, all_trial_data)
+    return all_trial_data, combinations, combination_labels
 
 
-def gather_all_traj_metrics(model_name, system):
+def gather_all_traj_metrics(model_name, system, combination_type="all"):
     """Compute distance, angle, and shape metrics for all task-pair subsets."""
-    if system != "h" or system != "muscle":
+    if system != "h" and system != "muscle_acts":
         raise ValueError
 
     options = {
         "batch_size": 32,
         "reach_conds": np.tile(np.arange(0, 32, 1), int(32 / 32)),
-        "speed_cond": 5,
+        "speed_cond": 1,
     }
 
     _, combinations, combination_labels = _gather_env_pairs_from_trial(
-        model_name, system, options
+        model_name, system, options, combination_type=combination_type
     )
 
     print("Computing Distances...")
@@ -874,7 +893,7 @@ def task_vaf_ratio(model_name):
         model_name, "h", options
     )
     _, combinations_muscle, _ = _gather_env_pairs_from_trial(
-        model_name, "muscle", options
+        model_name, "muscle_acts", options
     )
 
     all_subsets = {
