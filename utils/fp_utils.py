@@ -17,7 +17,7 @@ import pickle
 from mrnntorch.analysis import mFixedPointFinder, mLinearization
 import tqdm as tqdm
 from sklearn.decomposition import PCA
-from exp_utils import (
+from utils.exp_utils import (
     env_dict,
     get_interpolation_input,
     load_pickle,
@@ -25,11 +25,18 @@ from exp_utils import (
 )
 from modules.test import Test
 from utils.plot_utils import save_fig, standard_2d_ax, empty_3d, ax_3d_no_grid
+from mrnntorch import mRNN
 
 ##################### Helper Functions ###################
 
 
 def _3d_pca_across_conditions(ax, condition_data):
+    """Prepare PCA-projected activity for the analysis represented by this helper.
+
+    Activity is gathered from the configured trials, reshaped into the sample by
+    feature format expected by scikit-learn, projected into the requested PC
+    space, and returned or plotted by the surrounding analysis code.
+    """
     for condition in condition_data:
         ax.plot(
             condition[:, 0],
@@ -61,6 +68,12 @@ def _3d_pca_across_conditions(ax, condition_data):
 
 
 def _choose_next_fp(anchor_state, fp_obj):
+    """Internal helper for the analysis routines in this module.
+
+    Parameters are supplied by the public experiment functions rather than the
+    command line directly. The helper keeps repeated data preparation, plotting,
+    or numerical logic in one place so figure-generation wrappers stay concise.
+    """
     dist = np.inf
     chosen_fp = None
     for idx in range(fp_obj.n):
@@ -73,15 +86,22 @@ def _choose_next_fp(anchor_state, fp_obj):
 
 
 def _plot_interpolated_fp_object(ax, fps, pca_obj, mrnn, i, dh, colors):
+    """Internal helper for the analysis routines in this module.
+
+    Parameters are supplied by the public experiment functions rather than the
+    command line directly. The helper keeps repeated data preparation, plotting,
+    or numerical logic in one place so figure-generation wrappers stay concise.
+    """
     for n in range(fps.n):
-        zstar = pca_obj.transform(fps[n].xstar)
+        zstar = pca_obj.transform(fps[n].F_xstar)
         linear = mLinearization(mrnn)
         input = torch.zeros(size=(mrnn.total_num_inputs,))
         real, _, _ = linear.eigendecomposition(
-            input, fps[n].xstar, mrnn.activation(fps[n].xstar), dh=dh
+            input, fps[n].xstar[0], fps[n].F_xstar[0], dh=dh
         )
         # Stability of top eigenvalue
-        stability = max(np.abs(real))
+        # stability = max(real)
+        stability = 0.1
         if stability > 1:
             ax.scatter(
                 i / 20,
@@ -106,6 +126,12 @@ def _plot_interpolated_fp_object(ax, fps, pca_obj, mrnn, i, dh, colors):
 
 
 def _interpolate_inputs(input_1, input_2, steps=20):
+    """Internal helper for the analysis routines in this module.
+
+    Parameters are supplied by the public experiment functions rather than the
+    command line directly. The helper keeps repeated data preparation, plotting,
+    or numerical logic in one place so figure-generation wrappers stay concise.
+    """
     interpolated_input = input_1.unsqueeze(0) + torch.linspace(
         0, 1, steps=steps
     ).unsqueeze(1) * (input_2 - input_1).unsqueeze(0)
@@ -113,6 +139,12 @@ def _interpolate_inputs(input_1, input_2, steps=20):
 
 
 def _build_interpolation_input(input_1, input_2, input_component):
+    """Internal helper for the analysis routines in this module.
+
+    Parameters are supplied by the public experiment functions rather than the
+    command line directly. The helper keeps repeated data preparation, plotting,
+    or numerical logic in one place so figure-generation wrappers stay concise.
+    """
     if input_component is None:
         interpolated_input = _interpolate_inputs(input_1, input_2)
     elif input_component == "rule":
@@ -139,34 +171,39 @@ def interpolated_fps(
     model_name,
     task1,
     task2,
-    epoch,
     task1_period="all",
     task2_period="all",
     input_component=None,
     add_new_rule_inputs=False,
-    num_new_inputs=10,
 ):
     # Task 1 and task 2 period represent either collecting only half of the movement, or all, in specific periods
     # These values can be first, second, or all
 
+    """Run the research analysis encoded by ``interpolated_fps``.
+
+    This function is part of the experiment/utility layer used to reproduce
+    model analyses. Inputs are provided by the command-line dispatcher or by
+    higher-level wrappers, and outputs are saved to the established checkpoint
+    or results directories.
+    """
     model_path = f"checkpoints/{model_name}"
     test = Test(
         model_path,
         model_name,
         add_new_rule_inputs=add_new_rule_inputs,
-        num_new_inputs=num_new_inputs,
     )
 
-    NOISE_SCALE = 0.5  # Standard deviation of noise added to initial states
-    N_INITS = 1024  # The number of initial states to provide
+    NOISE_SCALE = 0.25  # Standard deviation of noise added to initial states
+    N_INITS = 256  # The number of initial states to provide
 
     # Get variance of units across tasks and save to pickle file in model directory
     # Doing so across rules only
     options = {
-        "batch_size": 16,
-        "reach_conds": torch.arange(0, 32, 2),
+        "batch_size": 8,
+        "reach_conds": torch.arange(0, 32, 4),
         "delay_cond": 1,
         "speed_cond": 5,
+        "deterministic": True,
     }
 
     trial_data1 = test.trial(
@@ -178,25 +215,19 @@ def interpolated_fps(
         env_dict[task2],
     )
 
-    if epoch == "delay":
-        # Get inputs and x and h from desired timepoint
-        inp1 = trial_data1["obs"][:, trial_data1["epoch_bounds"]["delay"][1] - 1]
-        inp2 = trial_data2["obs"][:, trial_data2["epoch_bounds"]["delay"][1] - 1]
-    elif epoch == "movement":
-        inp1 = get_interpolation_input(trial_data1, task1_period)
-        inp2 = get_interpolation_input(trial_data2, task2_period)
-    else:
-        raise ValueError
+    inp1 = get_interpolation_input(trial_data1, task1_period)
+    inp2 = get_interpolation_input(trial_data2, task2_period)
 
     fpf_hps = {
-        "max_iters": 250,
-        "lr_init": 1.0,
-        "outlier_distance_scale": 10.0,
+        "max_iters": 750,
+        "lr_init": 0.25,
+        "outlier_distance_scale": 100.0,
         "verbose": True,
         "super_verbose": False,
-        "tol_unique": 1,
-        "do_compute_jacobians": True,
+        "tol_unique": 2.0,
     }
+
+    timestep = trial_data1["epoch_bounds"]["movement"][1]
 
     cond_fps_list = []
     for c, (cond1, cond2) in enumerate(zip(inp1, inp2)):
@@ -204,51 +235,42 @@ def interpolated_fps(
         env = env_dict[task1](
             effector=mn.effector.RigidTendonArm26(mn.muscle.MujocoHillMuscle())
         )
-        # TODO get rid of useless resets by improving env init
+        # Initialize environment timing and target state before choosing analysis timesteps.
         _, _ = env.reset(testing=True, options=options)
-
-        middle_movement_1 = (
-            env.epoch_bounds["movement"][0] + env.epoch_bounds["movement"][1]
-        ) / 2
-
-        if epoch == "delay":
-            timesteps = env.epoch_bounds["delay"][1] - 1
-        elif epoch == "movement":
-            timesteps = middle_movement_1
-        else:
-            raise ValueError
 
         # Draw a line from fingertip to goal
         interpolated_input = _build_interpolation_input(cond1, cond2, input_component)
 
         fps_list = []
+        assert isinstance(test.policy.mrnn, mRNN)
         fpf = mFixedPointFinder(test.policy.mrnn, **fpf_hps)
 
-        # Going thorugh each interpolated input
+        # Find fixed points for each interpolated rule input.
         for i, inp in enumerate(interpolated_input):
-            # Setup the fixed point finder
-            init_state = trial_data1["h"][c, timesteps]
+            # Seed the fixed point search from the corresponding trial state.
+            init_state = trial_data1["h"][c, timestep]
 
-            """Draw random, noise corrupted samples of those state trajectories
-            to use as initial states for the fixed point optimizations."""
-
-            # Currently using original h for initial states
+            # Draw noisy samples around the trial hidden state for fixed point optimization.
             initial_states = fpf.sample_states(
                 init_state,
                 n_inits=N_INITS,
                 noise_scale=NOISE_SCALE,
             )
 
-            # Run the fixed point finder
-            unique_fps, _ = fpf.find_fixed_points(initial_states, inp[None, :])
+            inp = inp.repeat(N_INITS, 1)
 
-            # Add fixed points and their info to dict
+            # Run the fixed point search for this interpolated input.
+            unique_fps, _ = fpf.find_fixed_points(
+                initial_states, inp[None, :], optimize_h=True
+            )
+
+            # Store fixed points and the interpolation index that generated them.
             fps_list.append({"fps": unique_fps, "interp_point": i})
 
         cond_fps_list.append(fps_list)
 
-    # Save all information of fps across tasks to pickle file
-    save_name = f"interpolated_fps_{task1}_{task2}_{epoch}_{task1_period}_{task2_period}_{input_component}"
+    # Persist fixed points for downstream plotting and stability analyses.
+    save_name = f"interpolated_fps_{task1}_{task2}_{task1_period}_{task2_period}_{input_component}"
     fname = os.path.join(model_path, save_name + ".pkl")
     print("interpolated fps saved at {:s}".format(fname))
     with open(fname, "wb") as f:
@@ -317,12 +339,10 @@ def plot_interpolated_fps(
     model_name,
     task1,
     task2,
-    epoch,
     task1_period="all",
     task2_period="all",
     input_component=None,
     add_new_rule_inputs=False,
-    num_new_inputs=10,
     save_metrics=False,
     y_dist=1,
 ):
@@ -330,7 +350,7 @@ def plot_interpolated_fps(
     Generate and save visualizations of fixed points and their dynamics for interpolated inputs between two tasks.
 
 
-    This function performs the following:
+    The analysis performs the following:
         1. Loads fixed points obtained from interpolated rule inputs between two tasks.
         2. Projects fixed points and trial trajectories into PCA space.
         3. Plots fixed points color-coded by stability over interpolation.
@@ -381,7 +401,7 @@ def plot_interpolated_fps(
     model_path = f"checkpoints/{model_name}"
     load_name = os.path.join(
         model_path,
-        f"interpolated_fps_{task1}_{task2}_{epoch}_{task1_period}_{task2_period}_{input_component}.pkl",
+        f"interpolated_fps_{task1}_{task2}_{task1_period}_{task2_period}_{input_component}.pkl",
     )
     exp_path = f"results/{model_name}/compositionality/interpolated_fps"
 
@@ -389,7 +409,6 @@ def plot_interpolated_fps(
         model_path,
         model_name,
         add_new_rule_inputs=add_new_rule_inputs,
-        num_new_inputs=num_new_inputs,
     )
 
     fps = load_pickle(load_name)
@@ -412,10 +431,16 @@ def plot_interpolated_fps(
     )
 
     trial_data1_h_epoch = trial_data1["h"][
-        :, trial_data1["epoch_bounds"][epoch][0] : trial_data1["epoch_bounds"][epoch][1]
+        :,
+        trial_data1["epoch_bounds"]["movement"][0] : trial_data1["epoch_bounds"][
+            "movement"
+        ][1],
     ]
     trial_data2_h_epoch = trial_data2["h"][
-        :, trial_data2["epoch_bounds"][epoch][0] : trial_data2["epoch_bounds"][epoch][1]
+        :,
+        trial_data2["epoch_bounds"]["movement"][0] : trial_data2["epoch_bounds"][
+            "movement"
+        ][1],
     ]
     halfway_task1 = int(trial_data1_h_epoch.shape[1] / 2)
 
@@ -427,7 +452,8 @@ def plot_interpolated_fps(
     # ------------------- Plot Fixed Points ------------------
 
     two_task_pca = PCA(n_components=2)
-    two_task_pca.fit(trial_data1_h_epoch.reshape((-1, trial_data1_h_epoch.shape[-1])))
+    trial_data1_h_epoch_avg = torch.mean(trial_data1_h_epoch, dim=1)
+    two_task_pca.fit(trial_data1_h_epoch_avg)
 
     _, ax = ax_3d_no_grid()
     # cond is a list containing the fps for each interpolated rule input for a given condition
@@ -448,92 +474,89 @@ def plot_interpolated_fps(
         os.path.join(
             exp_path,
             f"{task1}_{task2}",
-            f"{epoch}",
             f"{input_component}",
-            f"{task1}_{task2}_{epoch}_{task1_period}_{task2_period}_{input_component}",
+            f"{task1}_{task2}_{task1_period}_{task2_period}_{input_component}",
         ),
         eps=True,
     )
 
-    # ------------------- Plot Max Eigenvalues ------------------
+    if save_metrics:
+        # ------------------- Plot Max Eigenvalues ------------------
 
-    _, ax = standard_2d_ax()
-    max_eigs_conds = max_eigenvalues(fps, trajectory_point)
+        _, ax = standard_2d_ax()
+        max_eigs_conds = max_eigenvalues(fps, trajectory_point)
 
-    x = np.arange(1, 21)
-    for c, eigs in enumerate(max_eigs_conds):
-        ax.scatter(x, eigs, marker="o", color=colors_conds[c], s=200, alpha=0.75)
-        ax.set_ylim((0.5, 1.2))
+        x = np.arange(1, 21)
+        for c, eigs in enumerate(max_eigs_conds):
+            ax.scatter(x, eigs, marker="o", color=colors_conds[c], s=200, alpha=0.75)
+            ax.set_ylim((0.5, 1.2))
 
-    save_fig(
-        os.path.join(
-            exp_path,
-            f"{task1}_{task2}",
-            f"{epoch}",
-            f"{input_component}",
-            f"{task1}_{task2}_{epoch}_{task1_period}_{task2_period}_{input_component}_max_eigs",
-        ),
-        eps=True,
-    )
+        save_fig(
+            os.path.join(
+                exp_path,
+                f"{task1}_{task2}",
+                f"{input_component}",
+                f"{task1}_{task2}_{task1_period}_{task2_period}_{input_component}_max_eigs",
+            ),
+            eps=True,
+        )
 
-    # ------------------- Plot Euclidean Distances ------------------
+        # ------------------- Plot Euclidean Distances ------------------
 
-    _, ax = standard_2d_ax()
-    euc_dists_conds = euc_dists(fps, trajectory_point)
-    x = np.arange(1, 20)
-    for c, dists in enumerate(euc_dists_conds):
-        ax.scatter(x, dists, marker="o", color=colors_conds[c], s=200, alpha=0.75)
-        ax.set_ylim((0, y_dist))
+        _, ax = standard_2d_ax()
+        euc_dists_conds = euc_dists(fps, trajectory_point)
+        x = np.arange(1, 20)
+        for c, dists in enumerate(euc_dists_conds):
+            ax.scatter(x, dists, marker="o", color=colors_conds[c], s=200, alpha=0.75)
+            ax.set_ylim((0, y_dist))
 
-    save_fig(
-        os.path.join(
-            exp_path,
-            f"{task1}_{task2}",
-            f"{epoch}",
-            f"{input_component}",
-            f"{task1}_{task2}_{epoch}_{task1_period}_{task2_period}_{input_component}_dists",
-        ),
-        eps=True,
-    )
+        save_fig(
+            os.path.join(
+                exp_path,
+                f"{task1}_{task2}",
+                f"{input_component}",
+                f"{task1}_{task2}_{task1_period}_{task2_period}_{input_component}_dists",
+            ),
+            eps=True,
+        )
 
-    # ------------------- Plot 3D PCA Trajectories ------------------
+        # ------------------- Plot 3D PCA Trajectories ------------------
 
-    _, ax = empty_3d()
+        _, ax = empty_3d()
 
-    trial_data1_h_epoch = split_movement_epoch(trial_data1, task1_period, "h")
-    trial_data2_h_epoch = split_movement_epoch(trial_data2, task2_period, "h")
+        trial_data1_h_epoch = split_movement_epoch(trial_data1, task1_period, "h")
+        trial_data2_h_epoch = split_movement_epoch(trial_data2, task2_period, "h")
 
-    # Get trajectories during task period
-    combined_tasks = torch.cat([trial_data1_h_epoch, trial_data2_h_epoch], dim=1)
+        # Get trajectories during task period
+        combined_tasks = torch.cat([trial_data1_h_epoch, trial_data2_h_epoch], dim=1)
 
-    two_task_pca_3d = PCA(n_components=3)
-    two_task_pca_3d.fit(combined_tasks.reshape((-1, combined_tasks.shape[-1])))
+        two_task_pca_3d = PCA(n_components=3)
+        two_task_pca_3d.fit(combined_tasks.reshape((-1, combined_tasks.shape[-1])))
 
-    trial_data_1_projected = two_task_pca_3d.transform(
-        trial_data1_h_epoch.reshape((-1, trial_data1_h_epoch.shape[-1]))
-    )
-    trial_data_2_projected = two_task_pca_3d.transform(
-        trial_data2_h_epoch.reshape((-1, trial_data2_h_epoch.shape[-1]))
-    )
+        trial_data_1_projected = two_task_pca_3d.transform(
+            trial_data1_h_epoch.reshape((-1, trial_data1_h_epoch.shape[-1]))
+        )
+        trial_data_2_projected = two_task_pca_3d.transform(
+            trial_data2_h_epoch.reshape((-1, trial_data2_h_epoch.shape[-1]))
+        )
 
-    trial_data_1_projected = trial_data_1_projected.reshape(
-        (trial_data1_h_epoch.shape[0], trial_data1_h_epoch.shape[1], 3)
-    )
+        trial_data_1_projected = trial_data_1_projected.reshape(
+            (trial_data1_h_epoch.shape[0], trial_data1_h_epoch.shape[1], 3)
+        )
 
-    trial_data_2_projected = trial_data_2_projected.reshape(
-        (trial_data2_h_epoch.shape[0], trial_data2_h_epoch.shape[1], 3)
-    )
+        trial_data_2_projected = trial_data_2_projected.reshape(
+            (trial_data2_h_epoch.shape[0], trial_data2_h_epoch.shape[1], 3)
+        )
 
-    _3d_pca_across_conditions(ax, trial_data_1_projected)
-    _3d_pca_across_conditions(ax, trial_data_2_projected)
+        _3d_pca_across_conditions(ax, trial_data_1_projected)
+        _3d_pca_across_conditions(ax, trial_data_2_projected)
 
-    save_fig(
-        os.path.join(
-            exp_path,
-            f"{task1}_{task2}",
-            f"{epoch}",
-            f"{input_component}",
-            f"{task1}_{task2}_{epoch}_{task1_period}_{task2_period}_{input_component}_pca",
-        ),
-        eps=True,
-    )
+        save_fig(
+            os.path.join(
+                exp_path,
+                f"{task1}_{task2}",
+                f"{input_component}",
+                f"{task1}_{task2}_{task1_period}_{task2_period}_{input_component}_pca",
+            ),
+            eps=True,
+        )

@@ -20,11 +20,17 @@ from utils.plot_utils import create_dir, save_fig, ax_3d_no_grid, standard_2d_ax
 from modules.test import Test
 from utils.exp_utils import interpolate_trial
 
-################## Helper functions #################
+################## Internal utilities #################
 
 
 def _direction_batches(batch_size, speed_cond=5, direction_cond=None):
-    """Helper function to get options for batches"""
+    """Prepare or visualize trial activity for PCA/reduction analyses.
+
+        The helper constructs deterministic task options or plots mean activity
+        traces used to inspect the population signal before dimensionality
+        reduction. It keeps direction, speed, and delay-condition conventions
+        consistent with the other PCA utilities.
+    """
     reach_conds = (
         np.arange(0, 32, int(32 / batch_size))
         if direction_cond is None
@@ -39,6 +45,12 @@ def _direction_batches(batch_size, speed_cond=5, direction_cond=None):
 
 
 def _get_offset(epoch):
+    """Internal helper for the analysis routines in this module.
+
+        Parameters are supplied by the public experiment functions rather than the
+        command line directly. The helper keeps repeated data preparation, plotting,
+        or numerical logic in one place so figure-generation wrappers stay concise.
+    """
     if epoch == "delay":
         offset = 0
     elif epoch == "movement":
@@ -50,14 +62,13 @@ def _get_offset(epoch):
 
 def _get_pcs_direction(model_name, epoch, env, system, options):
     """
-    Get PCs and activity for network across different direction conditions
-    at a particular speed
+    Fit PCA to one task's activity across direction conditions at one speed.
 
     Args:
         model_name (str): model to evaluate
         epoch (str): either delay or movement
         env (str): name of the environment in env_dict
-        system (str): either neural or muscle
+        system (str): either "neural" for hidden state or "muscle" for muscle activations
         options (dict): dictionary of batch options for env
     """
 
@@ -91,14 +102,13 @@ def _get_pcs_direction(model_name, epoch, env, system, options):
 
 def _get_pcs_speeds(model_name, epoch, env, system, direction_cond=0, use_offset=True):
     """
-    Get PCs and activity for network across different speed conditions
-    at a particular direction
+    Fit PCA to one task's activity across speed conditions for one direction.
 
     Args:
         model_name (str): model to evaluate
         epoch (str): either delay or movement
         env (str): name of the environment in env_dict
-        system (str): either neural or muscle
+        system (str): either "neural" for hidden state or "muscle" for muscle activations
         direction_cond (int): int value for one of 32 direction conditions
     """
 
@@ -132,7 +142,7 @@ def _get_pcs_speeds(model_name, epoch, env, system, direction_cond=0, use_offset
         env_h = env_h.squeeze(0)
         speed_conds.append(env_h)
 
-    # Need to interpolate speed conditions to match timepoints
+    # Speed conditions can produce different movement durations, so align them before PCA.
     interpolated_speed_conds = []
     for speed_cond in speed_conds:
         interpolated_speed_conds.append(
@@ -150,6 +160,14 @@ def _get_pcs_speeds(model_name, epoch, env, system, direction_cond=0, use_offset
 
 
 def plot_pca3d(model_name, epoch, system, condition):
+    """Generate and save the plot associated with this analysis helper.
+
+        The helper prepares the model path, loads or simulates the required trial
+        data, applies the local analysis transform, and writes the resulting figure
+        to the corresponding ``results`` subdirectory. It does not return analysis
+        data; downstream use should read the saved figure or the cached inputs used
+        to create it.
+    """
     exp_path = f"results/{model_name}/pca"
     create_dir(exp_path)
 
@@ -178,10 +196,10 @@ def plot_pca3d(model_name, epoch, system, condition):
         min_z = np.min(all_proj[:, 2])
 
         for i, h in enumerate(env_h):
-            # transform
+            # Project this condition trajectory into the fitted PCA space.
             h_proj = pca_3d.transform(h)
 
-            # Plot the 3D line
+            # Plot the projected condition trajectory.
             ax.plot(
                 h_proj[:, 0],
                 h_proj[:, 1],
@@ -195,7 +213,7 @@ def plot_pca3d(model_name, epoch, system, condition):
                 h_proj[:, 0], h_proj[:, 1], min_z, color="grey", linewidth=2, alpha=0.5
             )
 
-            # Start and end points (start is triangle, end is x)
+            # Mark trajectory start and end points.
             ax.scatter(
                 h_proj[0, 0],
                 h_proj[0, 1],
@@ -215,7 +233,7 @@ def plot_pca3d(model_name, epoch, system, condition):
                 zorder=10,
             )
 
-        # Set background to white
+        # Keep exported figures on a white background.
         fig.patch.set_facecolor("white")
         ax.set_facecolor("white")
         save_fig(
@@ -226,9 +244,7 @@ def plot_pca3d(model_name, epoch, system, condition):
         )
 
         plt.rc("figure", figsize=(3, 6))
-        # Create a figure
         fig = plt.figure()
-        # Add a 3D subplot
         ax = fig.add_subplot(111)
 
         if system == "neural":
@@ -261,7 +277,13 @@ def plot_pca3d(model_name, epoch, system, condition):
 
 
 def plot_mean_trial_activity(model_name, speed_cond=5, delay_cond=1):
-    """Plot mean hidden activity across units over the full trial for each direction."""
+    """Prepare or visualize trial activity for PCA/reduction analyses.
+
+        The helper constructs deterministic task options or plots mean activity
+        traces used to inspect the population signal before dimensionality
+        reduction. It keeps direction, speed, and delay-condition conventions
+        consistent with the other PCA utilities.
+    """
     exp_path = f"results/{model_name}/psth"
     model_path = f"checkpoints/{model_name}"
     test = Test(model_path, model_name)
@@ -309,6 +331,14 @@ def plot_mean_trial_activity(model_name, speed_cond=5, delay_cond=1):
 
 
 def plot_jpcs(model_name, epoch):
+    """Generate and save the plot associated with this analysis helper.
+
+        The helper prepares the model path, loads or simulates the required trial
+        data, applies the local analysis transform, and writes the resulting figure
+        to the corresponding ``results`` subdirectory. It does not return analysis
+        data; downstream use should read the saved figure or the cached inputs used
+        to create it.
+    """
     exp_path = f"results/{model_name}/pca"
 
     for env in env_dict:

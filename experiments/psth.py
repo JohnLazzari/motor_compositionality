@@ -16,6 +16,14 @@ plt.rcParams.update({"font.size": 18})
 
 
 def plot_psth(model_name):
+    """Generate and save the plot associated with this analysis helper.
+
+        The helper prepares the model path, loads or simulates the required trial
+        data, applies the local analysis transform, and writes the resulting figure
+        to the corresponding ``results`` subdirectory. It does not return analysis
+        data; downstream use should read the saved figure or the cached inputs used
+        to create it.
+    """
     plot_mean_trial_activity(model_name)
 
 

@@ -32,6 +32,13 @@ plt.rcParams.update({"font.size": 18})  # Sets default font size for all text
 
 
 def neural_principal_angles_task(model_name):
+    """Run the research analysis encoded by ``neural_principal_angles_task``.
+
+        This function is part of the experiment/utility layer used to reproduce
+        model analyses. Inputs are provided by the command-line dispatcher or by
+        higher-level wrappers, and outputs are saved to the established checkpoint
+        or results directories.
+    """
     exp_path = f"results/{model_name}/pc_angles"
     x, angles_dict, control_array = gather_principal_angles(
         model_name, "neural", "task"
@@ -42,6 +49,13 @@ def neural_principal_angles_task(model_name):
 
 
 def neural_principal_angles_epoch(model_name):
+    """Run the research analysis encoded by ``neural_principal_angles_epoch``.
+
+        This function is part of the experiment/utility layer used to reproduce
+        model analyses. Inputs are provided by the command-line dispatcher or by
+        higher-level wrappers, and outputs are saved to the established checkpoint
+        or results directories.
+    """
     exp_path = f"results/{model_name}/pc_angles"
     x, angles_dict, control_array = gather_principal_angles(
         model_name, "neural", "epoch"
@@ -52,6 +66,13 @@ def neural_principal_angles_epoch(model_name):
 
 
 def muscle_principal_angles_task(model_name):
+    """Run the research analysis encoded by ``muscle_principal_angles_task``.
+
+        This function is part of the experiment/utility layer used to reproduce
+        model analyses. Inputs are provided by the command-line dispatcher or by
+        higher-level wrappers, and outputs are saved to the established checkpoint
+        or results directories.
+    """
     exp_path = f"results/{model_name}/pc_angles"
     x, angles_dict, control_array = gather_principal_angles(
         model_name, "muscle", "task"
@@ -62,6 +83,13 @@ def muscle_principal_angles_task(model_name):
 
 
 def neural_vaf_ratio_task(model_name):
+    """Run the research analysis encoded by ``neural_vaf_ratio_task``.
+
+        This function is part of the experiment/utility layer used to reproduce
+        model analyses. Inputs are provided by the command-line dispatcher or by
+        higher-level wrappers, and outputs are saved to the established checkpoint
+        or results directories.
+    """
     exp_path = f"results/{model_name}/pc_angles"
     vaf_ratio_list, vaf_ratio_control = gather_vaf_ratio(model_name, "neural", "task")
     plt.figure(figsize=(4, 4))
@@ -70,6 +98,12 @@ def neural_vaf_ratio_task(model_name):
 
 
 def _vaf_ratio_task_models(system):
+    """Internal helper for the analysis routines in this module.
+
+        Parameters are supplied by the public experiment functions rather than the
+        command line directly. The helper keeps repeated data preparation, plotting,
+        or numerical logic in one place so figure-generation wrappers stay concise.
+    """
     exp_path = "results/compositionality/pc_angles"
     plt.figure(figsize=(4, 4))
     model_names = [
@@ -95,14 +129,35 @@ def _vaf_ratio_task_models(system):
 
 
 def neural_vaf_ratio_task_models():
+    """Run the research analysis encoded by ``neural_vaf_ratio_task_models``.
+
+        This function is part of the experiment/utility layer used to reproduce
+        model analyses. Inputs are provided by the command-line dispatcher or by
+        higher-level wrappers, and outputs are saved to the established checkpoint
+        or results directories.
+    """
     _vaf_ratio_task_models("neural")
 
 
 def muscle_vaf_ratio_task_models():
+    """Run the research analysis encoded by ``muscle_vaf_ratio_task_models``.
+
+        This function is part of the experiment/utility layer used to reproduce
+        model analyses. Inputs are provided by the command-line dispatcher or by
+        higher-level wrappers, and outputs are saved to the established checkpoint
+        or results directories.
+    """
     _vaf_ratio_task_models("muscle")
 
 
 def neural_vaf_ratio_epoch(model_name):
+    """Run the research analysis encoded by ``neural_vaf_ratio_epoch``.
+
+        This function is part of the experiment/utility layer used to reproduce
+        model analyses. Inputs are provided by the command-line dispatcher or by
+        higher-level wrappers, and outputs are saved to the established checkpoint
+        or results directories.
+    """
     exp_path = f"results/{model_name}/pc_angles"
     vaf_ratio_list, vaf_ratio_control = gather_vaf_ratio(model_name, "neural", "epoch")
     plt.figure(figsize=(4, 4))
@@ -111,6 +166,13 @@ def neural_vaf_ratio_epoch(model_name):
 
 
 def muscle_vaf_ratio_task(model_name):
+    """Run the research analysis encoded by ``muscle_vaf_ratio_task``.
+
+        This function is part of the experiment/utility layer used to reproduce
+        model analyses. Inputs are provided by the command-line dispatcher or by
+        higher-level wrappers, and outputs are saved to the established checkpoint
+        or results directories.
+    """
     exp_path = f"results/{model_name}/pc_angles"
     vaf_ratio_list, vaf_ratio_control = gather_vaf_ratio(model_name, "muscle", "task")
     plt.figure(figsize=(4, 4))
@@ -119,6 +181,14 @@ def muscle_vaf_ratio_task(model_name):
 
 
 def plot_network_vs_muscle_ccs(model_name):
+    """Generate and save the plot associated with this analysis helper.
+
+        The helper prepares the model path, loads or simulates the required trial
+        data, applies the local analysis transform, and writes the resulting figure
+        to the corresponding ``results`` subdirectory. It does not return analysis
+        data; downstream use should read the saved figure or the cached inputs used
+        to create it.
+    """
     exp_path = f"results/{model_name}/pc_angles"
 
     network_ccs = task_ccs(model_name, "h")
@@ -140,14 +210,38 @@ def plot_network_vs_muscle_ccs(model_name):
 
 
 def plot_trajectory_metric_bar_h(model_name):
+    """Generate and save the plot associated with this analysis helper.
+
+        The helper prepares the model path, loads or simulates the required trial
+        data, applies the local analysis transform, and writes the resulting figure
+        to the corresponding ``results`` subdirectory. It does not return analysis
+        data; downstream use should read the saved figure or the cached inputs used
+        to create it.
+    """
     trajectory_metric_bar_plot(model_name, "h")
 
 
 def plot_trajectory_metric_bar_m(model_name):
+    """Generate and save the plot associated with this analysis helper.
+
+        The helper prepares the model path, loads or simulates the required trial
+        data, applies the local analysis transform, and writes the resulting figure
+        to the corresponding ``results`` subdirectory. It does not return analysis
+        data; downstream use should read the saved figure or the cached inputs used
+        to create it.
+    """
     trajectory_metric_bar_plot(model_name, "muscle")
 
 
 def plot_shape_dists(model_name):
+    """Generate and save the plot associated with this analysis helper.
+
+        The helper prepares the model path, loads or simulates the required trial
+        data, applies the local analysis transform, and writes the resulting figure
+        to the corresponding ``results`` subdirectory. It does not return analysis
+        data; downstream use should read the saved figure or the cached inputs used
+        to create it.
+    """
     exp_path = f"results/{model_name}/compositionality/alignment"
 
     _, _, all_metrics_h = gather_all_traj_metrics(model_name, "h")
@@ -188,6 +282,12 @@ def plot_shape_dists(model_name):
 
 
 def _plot_shape_dists_models(system):
+    """Internal helper for the analysis routines in this module.
+
+        Parameters are supplied by the public experiment functions rather than the
+        command line directly. The helper keeps repeated data preparation, plotting,
+        or numerical logic in one place so figure-generation wrappers stay concise.
+    """
     exp_path = "results/compositionality/alignment"
     model_names = [
         "rnn256_softplus_latest",
@@ -243,14 +343,38 @@ def _plot_shape_dists_models(system):
 
 
 def plot_shape_dists_models_h():
+    """Generate and save the plot associated with this analysis helper.
+
+        The helper prepares the model path, loads or simulates the required trial
+        data, applies the local analysis transform, and writes the resulting figure
+        to the corresponding ``results`` subdirectory. It does not return analysis
+        data; downstream use should read the saved figure or the cached inputs used
+        to create it.
+    """
     _plot_shape_dists_models("h")
 
 
 def plot_shape_dists_models_m():
+    """Generate and save the plot associated with this analysis helper.
+
+        The helper prepares the model path, loads or simulates the required trial
+        data, applies the local analysis transform, and writes the resulting figure
+        to the corresponding ``results`` subdirectory. It does not return analysis
+        data; downstream use should read the saved figure or the cached inputs used
+        to create it.
+    """
     _plot_shape_dists_models("muscle_acts")
 
 
 def plot_angle_dists(model_name):
+    """Generate and save the plot associated with this analysis helper.
+
+        The helper prepares the model path, loads or simulates the required trial
+        data, applies the local analysis transform, and writes the resulting figure
+        to the corresponding ``results`` subdirectory. It does not return analysis
+        data; downstream use should read the saved figure or the cached inputs used
+        to create it.
+    """
     exp_path = f"results/{model_name}/compositionality/alignment"
 
     _, _, all_metrics_h = gather_all_traj_metrics(model_name, "h")
@@ -291,19 +415,35 @@ def plot_angle_dists(model_name):
 
 
 def plot_metric_scatter_h(model_name):
+    """Generate and save the plot associated with this analysis helper.
+
+        The helper prepares the model path, loads or simulates the required trial
+        data, applies the local analysis transform, and writes the resulting figure
+        to the corresponding ``results`` subdirectory. It does not return analysis
+        data; downstream use should read the saved figure or the cached inputs used
+        to create it.
+    """
     plot_metric_scatter(model_name, "h")
 
 
 def plot_metric_scatter_m(model_name):
+    """Generate and save the plot associated with this analysis helper.
+
+        The helper prepares the model path, loads or simulates the required trial
+        data, applies the local analysis transform, and writes the resulting figure
+        to the corresponding ``results`` subdirectory. It does not return analysis
+        data; downstream use should read the saved figure or the cached inputs used
+        to create it.
+    """
     plot_metric_scatter(model_name, "muscle")
 
 
 if __name__ == "__main__":
-    ### PARAMETERS ###
+    # Dispatch the experiment selected by config.config_parser().
     parser = config.config_parser()
     args = parser.parse_args()
 
-    # Principle Angles
+    # Principal angle analyses.
     if args.experiment == "neural_principal_angles_task":
         neural_principal_angles_task(args.model_name)
     elif args.experiment == "muscle_principal_angles_task":

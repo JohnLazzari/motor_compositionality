@@ -7,6 +7,7 @@ sys.path.insert(0, str(project_root))
 from utils import load_hp, interpolate_trial
 
 import warnings
+
 warnings.filterwarnings("ignore")
 
 import math
@@ -24,7 +25,7 @@ import analysis.plot_utils as plot_utils
 from analysis.manifold import principal_angles, vaf_ratio
 import tqdm as tqdm
 from sklearn.decomposition import PCA, NMF
-import sklearn 
+import sklearn
 from sklearn.manifold import MDS
 from sklearn.linear_model import LinearRegression, Ridge
 import matplotlib.patches as mpatches
@@ -36,9 +37,13 @@ from DSA import DSA
 import scipy
 from utils import interpolate_trial
 import pandas as pd
-from compositionality import _gather_angles, _gather_shapes, _convert_motif_dict_to_list, _interpolated_fps, _plot_interpolated_fps
+from compositionality import (
+    _gather_angles,
+    _gather_shapes,
+    _convert_motif_dict_to_list,
+)
 
-plt.rcParams.update({'font.size': 18})  # Sets default font size for all text
+plt.rcParams.update({"font.size": 18})  # Sets default font size for all text
 
 cclkhalfcircle = ["DlyHalfCircleCClk"]
 cclkfullcircle = ["DlyFullCircleCClk2"]
@@ -48,7 +53,7 @@ extension_movements_half_cclkhalfcircle = [
     "DlyHalfReach",
     "DlyHalfCircleClk",
     "DlySinusoid",
-    "DlySinusoidInv"
+    "DlySinusoidInv",
 ]
 
 extension_movements_full_cclkhalfcircle = [
@@ -56,7 +61,7 @@ extension_movements_full_cclkhalfcircle = [
     "DlyFullCircleClk1",
     "DlyFullCircleCClk1",
     "DlyFigure81",
-    "DlyFigure8Inv1"
+    "DlyFigure8Inv1",
 ]
 
 retraction_movements_full_cclkhalfcircle = [
@@ -64,14 +69,20 @@ retraction_movements_full_cclkhalfcircle = [
     "DlyFullCircleClk2",
     "DlyFullCircleCClk2",
     "DlyFigure82",
-    "DlyFigure8Inv2"
+    "DlyFigure8Inv2",
 ]
 
 # InvSinusoid combinations
-cclkhalfcircle_extension1 = list(itertools.product(extension_movements_half_cclkhalfcircle, cclkhalfcircle))
-cclkhalfcircle_extension2 = list(itertools.product(extension_movements_full_cclkhalfcircle, cclkhalfcircle))
+cclkhalfcircle_extension1 = list(
+    itertools.product(extension_movements_half_cclkhalfcircle, cclkhalfcircle)
+)
+cclkhalfcircle_extension2 = list(
+    itertools.product(extension_movements_full_cclkhalfcircle, cclkhalfcircle)
+)
 cclkhalfcircle_extension = [*cclkhalfcircle_extension1, *cclkhalfcircle_extension2]
-cclkhalfcircle_retraction = list(itertools.product(retraction_movements_full_cclkhalfcircle, cclkhalfcircle))
+cclkhalfcircle_retraction = list(
+    itertools.product(retraction_movements_full_cclkhalfcircle, cclkhalfcircle)
+)
 
 # These are included in task pairings
 extension_movements_half_cclkfullcircle = [
@@ -79,7 +90,7 @@ extension_movements_half_cclkfullcircle = [
     "DlyHalfCircleClk",
     "DlyHalfCircleCClk",
     "DlySinusoid",
-    "DlySinusoidInv"
+    "DlySinusoidInv",
 ]
 
 extension_movements_full_cclkfullcircle = [
@@ -87,7 +98,7 @@ extension_movements_full_cclkfullcircle = [
     "DlyFullCircleClk1",
     "DlyFullCircleCClk1",
     "DlyFigure81",
-    "DlyFigure8Inv1"
+    "DlyFigure8Inv1",
 ]
 
 retraction_movements_full_cclkfullcircle = [
@@ -99,42 +110,37 @@ retraction_movements_full_cclkfullcircle = [
 
 
 # InvFigure8 combinations
-cclkfullcircle_extension1 = list(itertools.product(extension_movements_half_cclkfullcircle, cclkfullcircle))
-cclkfullcircle_extension2 = list(itertools.product(extension_movements_full_cclkfullcircle, cclkfullcircle))
+cclkfullcircle_extension1 = list(
+    itertools.product(extension_movements_half_cclkfullcircle, cclkfullcircle)
+)
+cclkfullcircle_extension2 = list(
+    itertools.product(extension_movements_full_cclkfullcircle, cclkfullcircle)
+)
 cclkfullcircle_extension = [*cclkfullcircle_extension1, *cclkfullcircle_extension2]
-cclkfullcircle_retraction = list(itertools.product(retraction_movements_full_cclkfullcircle, cclkfullcircle))
+cclkfullcircle_retraction = list(
+    itertools.product(retraction_movements_full_cclkfullcircle, cclkfullcircle)
+)
 
 
-# Movement period with different input interpolations
-def compute_interpolated_fps_cclkhalfcircle_cclkfullcircle1_movement(model_name):
-    _interpolated_fps(model_name, "DlyHalfCircleCClk", "DlyFullCircleCClk", "movement", 
-        task1_period="all", task2_period="first", input_component=None, add_new_rule_inputs=True, num_new_inputs=10)
-def compute_interpolated_fps_cclkhalfcircle_cclkfullcircle2_movement(model_name):
-    _interpolated_fps(model_name, "DlyHalfCircleCClk", "DlyFullCircleCClk", "movement", 
-        task1_period="all", task2_period="second", input_component=None, add_new_rule_inputs=True, num_new_inputs=10)
+def _plot_bar(
+    combinations,
+    metric,
+    exp_path,
+    metric_name,
+    combination_labels,
+    combination_colors,
+    heldout_task,
+):
+    """Internal helper for the analysis routines in this module.
 
-def run_all_compute_interpolated_fps(model_name):
-    compute_interpolated_fps_cclkhalfcircle_cclkfullcircle1_movement(model_name)
-    compute_interpolated_fps_cclkhalfcircle_cclkfullcircle2_movement(model_name)
-
-def plot_interpolated_fps_cclkhalfcircle_cclkfullcircle1_movement(model_name):
-    _plot_interpolated_fps(model_name, "DlyHalfCircleCClk", "DlyFullCircleCClk", "movement", 
-        task1_period="all", task2_period="first", input_component=None, add_new_rule_inputs=True, num_new_inputs=10, y_dist=10)
-def plot_interpolated_fps_cclkhalfcircle_cclkfullcircle2_movement(model_name):
-    _plot_interpolated_fps(model_name, "DlyHalfCircleCClk", "DlyFullCircleCClk", "movement", 
-        task1_period="all", task2_period="second", input_component=None, add_new_rule_inputs=True, num_new_inputs=10, y_dist=10)
-
-def run_all_plot_interpolated_fps(model_name):
-    plot_interpolated_fps_cclkhalfcircle_cclkfullcircle1_movement(model_name)
-    plot_interpolated_fps_cclkhalfcircle_cclkfullcircle2_movement(model_name)
-
-def _plot_bar(combinations, metric, exp_path, metric_name, combination_labels, combination_colors, heldout_task):
-
-    # Create figure and 3D axes
+    Parameters are supplied by the public experiment functions rather than the
+    command line directly. The helper keeps repeated data preparation, plotting,
+    or numerical logic in one place so figure-generation wrappers stay concise.
+    """
     fig = plt.figure(figsize=(2, 4))
-    ax = fig.add_subplot(111)  # or projection='3d'
-    ax.spines['top'].set_visible(False)
-    ax.spines['right'].set_visible(False)
+    ax = fig.add_subplot(111)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
 
     combination_means = []
     combination_stds = []
@@ -144,19 +150,30 @@ def _plot_bar(combinations, metric, exp_path, metric_name, combination_labels, c
         combination_data[combination_labels[l]] = task_metric
         combination_means.append(sum(task_metric) / len(task_metric))
         combination_stds.append(np.std(task_metric, ddof=1))
-    plt.bar(combination_labels, combination_means, yerr=combination_stds, capsize=10, color=combination_colors, edgecolor='black')
+    plt.bar(
+        combination_labels,
+        combination_means,
+        yerr=combination_stds,
+        capsize=10,
+        color=combination_colors,
+        edgecolor="black",
+    )
 
     if "angles" in metric_name:
         plt.yticks([0, 1.5])
     elif "shapes" in metric_name:
         plt.yticks([0, 1])
     plt.xticks([])
-    save_fig(os.path.join(exp_path, "movement", metric_name + f"_{heldout_task}"), eps=True)
+    save_fig(
+        os.path.join(exp_path, "movement", metric_name + f"_{heldout_task}"), eps=True
+    )
 
     combination_labels = list(itertools.combinations(combination_data, 2))
     # Print out significance here
     for combination in combination_labels:
-        result = scipy.stats.mannwhitneyu(combination_data[combination[0]], combination_data[combination[1]])
+        result = scipy.stats.mannwhitneyu(
+            combination_data[combination[0]], combination_data[combination[1]]
+        )
         pvalue = result[1]
         if pvalue < 0.001:
             pvalue_str = "***"
@@ -166,11 +183,20 @@ def _plot_bar(combinations, metric, exp_path, metric_name, combination_labels, c
             pvalue_str = "*"
         else:
             pvalue_str = " "
-        print(f"pvalue for {combination[0]} and {combination[1]} in metric {metric_name} is: {pvalue_str}")
+        print(
+            f"pvalue for {combination[0]} and {combination[1]} in metric {metric_name} is: {pvalue_str}"
+        )
 
 
-def _trajectory_alignment(model_name, all_subsets, all_subset_labels, all_subset_colors, heldout_task):
+def _trajectory_alignment(
+    model_name, all_subsets, all_subset_labels, all_subset_colors, heldout_task
+):
+    """Internal helper for the analysis routines in this module.
 
+    Parameters are supplied by the public experiment functions rather than the
+    command line directly. The helper keeps repeated data preparation, plotting,
+    or numerical logic in one place so figure-generation wrappers stay concise.
+    """
     model_path_heldout = f"checkpoints/rnn256_softplus_heldout"
     model_file_heldout = f"rnn256_softplus_heldout.pth"
 
@@ -179,35 +205,71 @@ def _trajectory_alignment(model_name, all_subsets, all_subset_labels, all_subset
 
     exp_path = f"results/{model_name}/transfer_analysis"
 
-    options = {"batch_size": 32, "reach_conds": np.tile(np.arange(0, 32, 1), int(32/32)), "speed_cond": 5}
+    options = {
+        "batch_size": 32,
+        "reach_conds": np.tile(np.arange(0, 32, 1), int(32 / 32)),
+        "speed_cond": 5,
+    }
 
     trial_data_h = {}
     combinations_h = {}
     for env in env_dict:
-
         if env == "DlyHalfCircleCClk" or env == "DlyFullCircleCClk":
-            trial_data = _test(model_path_heldout_transfer, model_file_heldout_transfer, options, env=env_dict[env], noise=False, add_new_rule_inputs=True, num_new_inputs=10)
+            trial_data = _test(
+                model_path_heldout_transfer,
+                model_file_heldout_transfer,
+                options,
+                env=env_dict[env],
+                noise=False,
+                add_new_rule_inputs=True,
+                num_new_inputs=10,
+            )
         else:
-            trial_data = _test(model_path_heldout, model_file_heldout, options, env=env_dict[env], noise=False)
+            trial_data = _test(
+                model_path_heldout,
+                model_file_heldout,
+                options,
+                env=env_dict[env],
+                noise=False,
+            )
 
-        if env == "DlyFullReach" or env == "DlyFullCircleClk" or env == "DlyFullCircleCClk" or env == "DlyFigure8" or env == "DlyFigure8Inv":
-
-            halfway = int((trial_data["epoch_bounds"]["movement"][0] + trial_data["epoch_bounds"]["movement"][1]) / 2)
-            trial_data_h[env+"1"] = trial_data["h"][:, trial_data["epoch_bounds"]["movement"][0]:halfway]
-            trial_data_h[env+"2"] = trial_data["h"][:, halfway:trial_data["epoch_bounds"]["movement"][1]]
+        if (
+            env == "DlyFullReach"
+            or env == "DlyFullCircleClk"
+            or env == "DlyFullCircleCClk"
+            or env == "DlyFigure8"
+            or env == "DlyFigure8Inv"
+        ):
+            halfway = int(
+                (
+                    trial_data["epoch_bounds"]["movement"][0]
+                    + trial_data["epoch_bounds"]["movement"][1]
+                )
+                / 2
+            )
+            trial_data_h[env + "1"] = trial_data["h"][
+                :, trial_data["epoch_bounds"]["movement"][0] : halfway
+            ]
+            trial_data_h[env + "2"] = trial_data["h"][
+                :, halfway : trial_data["epoch_bounds"]["movement"][1]
+            ]
 
         else:
-
-            trial_data_h[env] = trial_data["h"][:, trial_data["epoch_bounds"]["movement"][0]:trial_data["epoch_bounds"]["movement"][1]]
+            trial_data_h[env] = trial_data["h"][
+                :,
+                trial_data["epoch_bounds"]["movement"][0] : trial_data["epoch_bounds"][
+                    "movement"
+                ][1],
+            ]
 
     # Get all unique pairs of unit activity across tasks
     combination_labels = list(itertools.combinations(trial_data_h, 2))
     for combination_label in combination_labels:
         combinations_h[combination_label] = (
             trial_data_h[combination_label[0]],
-            trial_data_h[combination_label[1]]
+            trial_data_h[combination_label[1]],
         )
-    
+
     print("Computing Angles...")
     angles_h = _gather_angles(combinations_h, options["batch_size"])
     print("Computing Shapes...")
@@ -220,48 +282,65 @@ def _trajectory_alignment(model_name, all_subsets, all_subset_labels, all_subset
 
     # Make each bar plot
     for metric in all_metrics:
-        _plot_bar(all_subsets, all_metrics[metric], exp_path, metric, all_subset_labels, all_subset_colors, heldout_task)
+        _plot_bar(
+            all_subsets,
+            all_metrics[metric],
+            exp_path,
+            metric,
+            all_subset_labels,
+            all_subset_colors,
+            heldout_task,
+        )
 
 
 def trajectory_alignment_cclkhalfcircle(model_name):
+    """Run the research analysis encoded by ``trajectory_alignment_cclkhalfcircle``.
+
+    This function is part of the experiment/utility layer used to reproduce
+    model analyses. Inputs are provided by the command-line dispatcher or by
+    higher-level wrappers, and outputs are saved to the established checkpoint
+    or results directories.
+    """
     all_subsets = [cclkhalfcircle_extension, cclkhalfcircle_retraction]
     all_subset_labels = ["extension_tasks", "retraction_tasks"]
     all_subset_colors = ["blue", "pink"]
-    _trajectory_alignment(model_name, all_subsets, all_subset_labels, all_subset_colors, "DlyHalfCircleCClk")
+    _trajectory_alignment(
+        model_name,
+        all_subsets,
+        all_subset_labels,
+        all_subset_colors,
+        "DlyHalfCircleCClk",
+    )
+
 
 def trajectory_alignment_cclkfullcircle(model_name):
+    """Run the research analysis encoded by ``trajectory_alignment_cclkfullcircle``.
+
+    This function is part of the experiment/utility layer used to reproduce
+    model analyses. Inputs are provided by the command-line dispatcher or by
+    higher-level wrappers, and outputs are saved to the established checkpoint
+    or results directories.
+    """
     all_subsets = [cclkfullcircle_extension, cclkfullcircle_retraction]
     all_subset_labels = ["extension_tasks", "retraction_tasks"]
     all_subset_colors = ["blue", "pink"]
-    _trajectory_alignment(model_name, all_subsets, all_subset_labels, all_subset_colors, "DlyFullCircleCClk")
-
+    _trajectory_alignment(
+        model_name,
+        all_subsets,
+        all_subset_labels,
+        all_subset_colors,
+        "DlyFullCircleCClk",
+    )
 
 
 if __name__ == "__main__":
-
-    ### PARAMETERS ###
+    # Dispatch the experiment selected by config.config_parser().
     parser = config.config_parser()
     args = parser.parse_args()
-    
+
     if args.experiment == "trajectory_alignment_cclkfullcircle":
         trajectory_alignment_cclkfullcircle(args.model_name)
     elif args.experiment == "trajectory_alignment_cclkhalfcircle":
         trajectory_alignment_cclkhalfcircle(args.model_name)
-
-    elif args.experiment == "compute_interpolated_fps_cclkhalfcircle_cclkfullcircle_movement":
-        compute_interpolated_fps_cclkhalfcircle_cclkfullcircle_movement(args.model_name)
-    elif args.experiment == "compute_interpolated_fps_cclkhalfcircle_cclkfullcircle_movement":
-        compute_interpolated_fps_cclkhalfcircle_cclkfullcircle_movement(args.model_name)
-    elif args.experiment == "run_all_compute_interpolated_fps":
-        run_all_compute_interpolated_fps(args.model_name)
-
-    elif args.experiment == "plot_interpolated_fps_cclkhalfcircle_cclkfullcircle_movement":
-        plot_interpolated_fps_cclkhalfcircle_cclkfullcircle_movement(args.model_name)
-    elif args.experiment == "plot_interpolated_fps_cclkhalfcircle_cclkfullcircle_movement":
-        plot_interpolated_fps_cclkhalfcircle_cclkfullcircle_movement(args.model_name)
-    elif args.experiment == "run_all_plot_interpolated_fps":
-        run_all_plot_interpolated_fps(args.model_name)
-
-
     else:
         raise ValueError("Experiment not in this file")

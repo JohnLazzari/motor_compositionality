@@ -22,9 +22,12 @@ import matplotlib.pyplot as plt
 plt.rcParams.update({'font.size': 18})  # Sets default font size for all text
 
 def variance_by_rule(model_name):
+    """Compute hidden-unit variance summaries used for clustering analyses.
 
-    # Get variance of units across tasks and save to pickle file in model directory
-    # Doing so across rules only
+        The routine runs the model across task or epoch conditions, aligns movement
+        durations when needed, aggregates variance per hidden unit, and stores the
+        resulting neuron-by-feature matrix under the checkpoint directory.
+    """
     model_path = f"checkpoints/{model_name}"
     model_file = f"{model_name}.pth"
     hp = load_hp(model_path)
@@ -42,19 +45,19 @@ def variance_by_rule(model_name):
             movement_start = trial_data["epoch_bounds"]["movement"][0]
             movement_end = trial_data["epoch_bounds"]["movement"][1]
 
-            # Should be of shape batch, time, neurons
+            # Movement hidden activity has shape [batch, time, neurons].
             h = trial_data["h"][:, movement_start:movement_end]
             dir_var_list.append(h)
 
-        # Get the max timesteps to interpolate
+        # Align speed conditions to the longest movement duration.
         max_dim1 = max(tensor.shape[1] for tensor in dir_var_list)
 
-        # interpolate timesteps over speed conditions
+        # Interpolate all direction and speed traces to a common time base.
         interpolated_trials = torch.stack([interpolate_trial(direction, max_dim1) for h in dir_var_list for direction in h])
 
-        # Variance along batch dimension, average along time
+        # Compute direction/speed variance for each unit and average over time.
         var_dir = interpolated_trials.var(dim=0).mean(dim=0)
-        # shape for clustering will be samples x features, samples is neurons features is tasks
+        # Clustering matrix shape is [neurons, tasks].
         var_dir_tensor[:, i] = var_dir
         task_list.append(env)
     
@@ -71,10 +74,13 @@ def variance_by_rule(model_name):
 
 
 
-# TODO change for new setting with stable and hold epochs
 def variance_by_epoch(model_name):
-    # Get variance of units across tasks and save to pickle file in model directory
-    # Doing so across rules only
+    """Compute hidden-unit variance summaries used for clustering analyses.
+
+        The routine runs the model across task or epoch conditions, aligns movement
+        durations when needed, aggregates variance per hidden unit, and stores the
+        resulting neuron-by-feature matrix under the checkpoint directory.
+    """
     model_path = f"checkpoints/{model_name}"
     model_file = f"{model_name}.pth"
 
@@ -86,7 +92,7 @@ def variance_by_epoch(model_name):
 
     for env in env_dict:
         trial_data = _test(model_path, model_file, options, env=env_dict[env])
-        # Should be of shape batch, time, neurons
+        # Trial hidden activity has shape [batch, time, neurons].
         h = trial_data["h"]
 
         h_delay = h[:, :trial_data["delay_time"], :]
@@ -112,6 +118,14 @@ def variance_by_epoch(model_name):
 
 def plot_variance_by_rule(model_name):
     # Get selectivity and clusters for different movements
+    """Generate and save the plot associated with this analysis helper.
+
+        The helper prepares the model path, loads or simulates the required trial
+        data, applies the local analysis transform, and writes the resulting figure
+        to the corresponding ``results`` subdirectory. It does not return analysis
+        data; downstream use should read the saved figure or the cached inputs used
+        to create it.
+    """
     model_path = f"checkpoints/{model_name}"
     exp_path = f"results/{model_name}/variance"
     
@@ -128,6 +142,14 @@ def plot_variance_by_rule(model_name):
 
 def plot_variance_by_epoch(model_name):
     # Get selectivity and clusters for different movements
+    """Generate and save the plot associated with this analysis helper.
+
+        The helper prepares the model path, loads or simulates the required trial
+        data, applies the local analysis transform, and writes the resulting figure
+        to the corresponding ``results`` subdirectory. It does not return analysis
+        data; downstream use should read the saved figure or the cached inputs used
+        to create it.
+    """
     model_path = f"checkpoints/{model_name}"
     exp_path = f"results/{model_name}/variance/variance_epoch.png"
     
@@ -144,7 +166,7 @@ def plot_variance_by_epoch(model_name):
 
 if __name__ == "__main__":
 
-    ### PARAMETERS ###
+    # Dispatch the experiment selected by config.config_parser().
     parser = config.config_parser()
     args = parser.parse_args()
     

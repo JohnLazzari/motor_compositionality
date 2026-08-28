@@ -39,6 +39,12 @@ def skew_sym_regress(X, X_dot, tol=1e-4):
 
 
 def _grad_f(h, X, X_dot):
+    """Internal helper for the analysis routines in this module.
+
+        Parameters are supplied by the public experiment functions rather than the
+        command line directly. The helper keeps repeated data preparation, plotting,
+        or numerical logic in one place so figure-generation wrappers stay concise.
+    """
     _, N = X.shape
     M = _reshape_vec2mat(h, N)
     dM = (X.T @ X @ M.T) - X.T @ X_dot
@@ -46,12 +52,24 @@ def _grad_f(h, X, X_dot):
 
 
 def _objective(h, X, X_dot):
+    """Internal helper for the analysis routines in this module.
+
+        Parameters are supplied by the public experiment functions rather than the
+        command line directly. The helper keeps repeated data preparation, plotting,
+        or numerical logic in one place so figure-generation wrappers stay concise.
+    """
     _, N = X.shape
     M = _reshape_vec2mat(h, N)
     return 0.5 * np.linalg.norm(X @ M.T - X_dot, ord="fro") ** 2
 
 
 def _reshape_vec2mat(h, N):
+    """Internal helper for the analysis routines in this module.
+
+        Parameters are supplied by the public experiment functions rather than the
+        command line directly. The helper keeps repeated data preparation, plotting,
+        or numerical logic in one place so figure-generation wrappers stay concise.
+    """
     M = np.zeros((N, N))
     upper_tri_indices = np.triu_indices(N, k=1)
     M[upper_tri_indices] = h
@@ -59,5 +77,11 @@ def _reshape_vec2mat(h, N):
 
 
 def _reshape_mat2vec(M, N):
+    """Internal helper for the analysis routines in this module.
+
+        Parameters are supplied by the public experiment functions rather than the
+        command line directly. The helper keeps repeated data preparation, plotting,
+        or numerical logic in one place so figure-generation wrappers stay concise.
+    """
     upper_tri_indices = np.triu_indices(N, k=1)
     return M[upper_tri_indices]

@@ -19,16 +19,30 @@ from matplotlib import rcParams
 
 
 def create_dir(save_path):
-    # Check if the directory exists, and create it if it doesn't
+    # Create the output directory if needed.
+    """Run the research analysis encoded by ``create_dir``.
+
+        This function is part of the experiment/utility layer used to reproduce
+        model analyses. Inputs are provided by the command-line dispatcher or by
+        higher-level wrappers, and outputs are saved to the established checkpoint
+        or results directories.
+    """
     if not os.path.exists(save_path):
         os.makedirs(save_path)
 
 
 def save_fig(save_path, eps=False):
-    # Tell matplotlib to embed fonts as text, not outlines
+    # Embed fonts as editable text in vector exports.
+    """Run the research analysis encoded by ``save_fig``.
+
+        This function is part of the experiment/utility layer used to reproduce
+        model analyses. Inputs are provided by the command-line dispatcher or by
+        higher-level wrappers, and outputs are saved to the established checkpoint
+        or results directories.
+    """
     rcParams["pdf.fonttype"] = 42  # 42 = TrueType (editable in Illustrator)
     rcParams["ps.fonttype"] = 42
-    # Simple function to save figure while creating dir and closing
+    # Save the active matplotlib figure and close it.
     dir = os.path.dirname(save_path)
     create_dir(dir)
     plt.tight_layout()
@@ -40,7 +54,14 @@ def save_fig(save_path, eps=False):
 
 
 def standard_2d_ax(w=4, h=4):
-    # Create figure and 3D axes
+    # Create a standard 2D axis with top/right spines hidden.
+    """Run the research analysis encoded by ``standard_2d_ax``.
+
+        This function is part of the experiment/utility layer used to reproduce
+        model analyses. Inputs are provided by the command-line dispatcher or by
+        higher-level wrappers, and outputs are saved to the established checkpoint
+        or results directories.
+    """
     fig = plt.figure(figsize=(w, h))
     ax = fig.add_subplot(111)
     ax.spines["top"].set_visible(False)
@@ -49,6 +70,13 @@ def standard_2d_ax(w=4, h=4):
 
 
 def no_ticks_2d_ax():
+    """Run the research analysis encoded by ``no_ticks_2d_ax``.
+
+        This function is part of the experiment/utility layer used to reproduce
+        model analyses. Inputs are provided by the command-line dispatcher or by
+        higher-level wrappers, and outputs are saved to the established checkpoint
+        or results directories.
+    """
     fig, ax = standard_2d_ax()
     ax.set_xticks([])
     ax.set_yticks([])
@@ -56,13 +84,27 @@ def no_ticks_2d_ax():
 
 
 def empty_2d_ax():
+    """Run the research analysis encoded by ``empty_2d_ax``.
+
+        This function is part of the experiment/utility layer used to reproduce
+        model analyses. Inputs are provided by the command-line dispatcher or by
+        higher-level wrappers, and outputs are saved to the established checkpoint
+        or results directories.
+    """
     fig, ax = standard_2d_ax()
-    ax.set_axis_off()  # hides axes, ticks, labels, etc.
+    ax.set_axis_off()
     return fig, ax
 
 
 def ax_3d_no_grid():
-    # Create figure and 3D axes
+    # Create a 3D axis without grid lines or tick marks.
+    """Run the research analysis encoded by ``ax_3d_no_grid``.
+
+        This function is part of the experiment/utility layer used to reproduce
+        model analyses. Inputs are provided by the command-line dispatcher or by
+        higher-level wrappers, and outputs are saved to the established checkpoint
+        or results directories.
+    """
     fig = plt.figure(figsize=(4, 4))
     ax = fig.add_subplot(111, projection="3d")
     ax.grid(False)
@@ -73,10 +115,17 @@ def ax_3d_no_grid():
 
 
 def empty_3d():
-    # Create figure and 3D axes
+    # Create an empty 3D axis for trajectory-only plots.
+    """Run the research analysis encoded by ``empty_3d``.
+
+        This function is part of the experiment/utility layer used to reproduce
+        model analyses. Inputs are provided by the command-line dispatcher or by
+        higher-level wrappers, and outputs are saved to the established checkpoint
+        or results directories.
+    """
     fig = plt.figure(figsize=(4, 4))
     ax = fig.add_subplot(111, projection="3d")
-    ax.set_axis_off()  # hides axes, ticks, labels, etc.
+    ax.set_axis_off()
     return fig, ax
 
 

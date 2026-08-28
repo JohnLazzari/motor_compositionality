@@ -48,6 +48,12 @@ plt.rcParams.update({"font.size": 18})  # Sets default font size for all text
 
 
 def _tdr_selected_timepoint(details, axes):
+    """Internal helper for the analysis routines in this module.
+
+    Parameters are supplied by the public experiment functions rather than the
+    command line directly. The helper keeps repeated data preparation, plotting,
+    or numerical logic in one place so figure-generation wrappers stay concise.
+    """
     return TDR.selected_timepoint(details, axes)
 
 
@@ -78,6 +84,12 @@ def tdr(
 
 
 def _tdr_validate_variables(x_var, y_var):
+    """Internal helper for the analysis routines in this module.
+
+    Parameters are supplied by the public experiment functions rather than the
+    command line directly. The helper keeps repeated data preparation, plotting,
+    or numerical logic in one place so figure-generation wrappers stay concise.
+    """
     if x_var not in range(len(TDR_VARIABLE_NAMES)):
         raise ValueError("x_var must be an integer from 0 to 1")
     if y_var not in range(len(TDR_VARIABLE_NAMES)):
@@ -85,6 +97,12 @@ def _tdr_validate_variables(x_var, y_var):
 
 
 def _tdr_epoch_for_epoch_pcs(epoch):
+    """Prepare PCA-projected activity for the analysis represented by this helper.
+
+    Activity is gathered from the configured trials, reshaped into the sample by
+    feature format expected by scikit-learn, projected into the requested PC
+    space, and returned or plotted by the surrounding analysis code.
+    """
     if epoch == "delay":
         return "delay"
     if epoch == "hold":
@@ -93,6 +111,12 @@ def _tdr_epoch_for_epoch_pcs(epoch):
 
 
 def _project_epoch_activity_onto_tdr(env_data, details, axis1, axis2):
+    """Internal helper for the analysis routines in this module.
+
+    Parameters are supplied by the public experiment functions rather than the
+    command line directly. The helper keeps repeated data preparation, plotting,
+    or numerical logic in one place so figure-generation wrappers stay concise.
+    """
     pca = details["pca"]
     tdr_axes = details["tdr_axes"][[axis1, axis2]].detach().cpu().numpy()
     env_reduced = pca.transform(env_data.detach().cpu().numpy())
@@ -113,10 +137,10 @@ def get_epoch_act(
     tdr_timepoint=None,
 ):
     """
-    Extracts trial-aligned activity vectors at a specified epoch across environments and fits a 2D PCA.
+    Extract trial-aligned activity vectors at a specified epoch across environments.
 
-    This function runs a trained model across a set of movement environments, extracts neural or motor
-    activity at a specific epoch, and fits a PCA across all collected activity vectors.
+    Runs a trained model across extension or extension-retraction environments
+    and returns activity from hidden state or muscle activations.
 
     Parameters
     ----------
@@ -125,7 +149,7 @@ def get_epoch_act(
     epoch : str
         Epoch from which to extract activity (e.g., 'delay', 'stable', 'extension', 'retraction', 'hold').
     system : str
-        System to analyze: either "neural" (hidden state `h`) or "motor" (muscle activations).
+        Trial-data key to analyze, typically "h" or "muscle_acts".
     movement_type : str
         Movement type: "extension" (single movement) or "extension_retraction" (compound movement).
     speed_cond : int, sequence of int, or None, optional
@@ -242,6 +266,14 @@ def plot_primitive_axes(
     axis1=0,
     axis2=1,
 ):
+    """Generate and save the plot associated with this analysis helper.
+
+    The helper prepares the model path, loads or simulates the required trial
+    data, applies the local analysis transform, and writes the resulting figure
+    to the corresponding ``results`` subdirectory. It does not return analysis
+    data; downstream use should read the saved figure or the cached inputs used
+    to create it.
+    """
     exp_path = f"results/{model_name}/compositionality/pcs"
     create_dir(exp_path)
 
@@ -341,218 +373,17 @@ def plot_primitive_axes(
 
 
 ######################################################
-#               DSA Experiments                      #
-######################################################
-
-
-def dynamics_geometry_scatter(model_name, exp_path, load_file_name, save_file_name):
-    model_path = f"checkpoints/{model_name}"
-
-    _, ax = standard_2d_ax()
-
-    procrustes_data = load_pickle(os.path.join(model_path, load_file_name))
-    similarities = procrustes_data["similarities"]
-    colors = procrustes_data["colors"]
-
-    reduced = PCA(n_components=2).fit_transform(similarities)
-    ax.scatter(reduced[:, 0], reduced[:, 1], c=colors, alpha=0.75, s=250)
-    ax.set_xticks([])
-    ax.set_yticks([])
-    save_fig(os.path.join(exp_path, save_file_name), eps=True)
-
-
-def dynamics_geometry_heatmap(model_name, exp_path, load_file_name, save_file_name):
-    model_path = f"checkpoints/{model_name}"
-
-    # Create figure and 3D axes
-    fig = plt.figure(figsize=(4, 4))
-    ax = fig.add_subplot(111)  # or projection='3d'
-
-    procrustes_data = load_pickle(os.path.join(model_path, load_file_name))
-    similarities = procrustes_data["similarities"]
-
-    # Reorder indices
-    indices_extension = [0, 1, 2, 3, 4]
-    indices_extension_long = [5, 7, 9, 11, 13]
-    indices_retraction = [6, 8, 10, 12, 14]
-
-    # full reordering index
-    new_order = indices_extension + indices_extension_long + indices_retraction
-
-    # reorder rows and columns at once
-    re_similarity = similarities[np.ix_(new_order, new_order)]
-
-    sns.heatmap(re_similarity, cmap="Purples")
-    ax.set_xticks([])
-    ax.set_yticks([])
-    save_fig(os.path.join(exp_path, save_file_name), eps=True)
-
-
-def dsa_similarity_matrix(model_name):
-    model_path = f"checkpoints/{model_name}"
-    exp_path = f"results/{model_name}/compositionality/dsa"
-
-    options = {
-        "batch_size": 32 * 4,
-        "reach_conds": np.tile(np.arange(0, 32, 1), 4),
-        "speed_cond": 5,
-    }
-
-    trial_data_h = []
-    trial_data_colors = []
-
-    trial_data, _, _ = _gather_env_pairs_from_trial(model_name, "h", options)
-
-    for env in trial_data:
-        pca = PCA(n_components=12)
-        h_data = trial_data[env]
-        h_reduced = pca.fit_transform(h_data.reshape((-1, h_data.shape[-1])))
-        h_reduced = h_reduced.reshape((h_data.shape[0], h_data.shape[1], 12))
-
-        trial_data_h.append(h_reduced)
-
-        # 1 is for extension movements in extension-retraction tasks
-        if "1" in env:
-            trial_data_colors.append("pink")
-        # 2 is for retraction movements in extension-retraction tasks
-        elif "2" in env:
-            trial_data_colors.append("purple")
-        # else is just extension movements
-        else:
-            trial_data_colors.append("blue")
-
-    dsa = DSA(
-        trial_data_h,
-        n_delays=90,
-        rank=150,
-        verbose=True,
-        score_method="euclidean",
-        device="cpu",
-    )
-    similarities = dsa.fit_score()
-
-    dsa_data = {"similarities": similarities, "colors": trial_data_colors}
-
-    with open(os.path.join(model_path, "dsa_similarity.txt"), "wb") as f:
-        pickle.dump(dsa_data, f)
-
-    dynamics_geometry_scatter(
-        model_name, exp_path, "dsa_similarity.txt", "neural_dsa_scatter"
-    )
-    dynamics_geometry_heatmap(
-        model_name, exp_path, "dsa_similarity.txt", "neural_dsa_similarity_vis"
-    )
-
-
-def procrustes_similarity_matrix(model_name):
-    model_path = f"checkpoints/{model_name}"
-    exp_path = f"results/{model_name}/compositionality/dsa"
-
-    options = {
-        "batch_size": 32 * 4,
-        "reach_conds": np.tile(np.arange(0, 32, 1), 4),
-        "speed_cond": 5,
-    }
-
-    trial_data_h = []
-    trial_data_colors = []
-
-    trial_data, _, _ = _gather_env_pairs_from_trial(model_name, "h", options)
-
-    for env in trial_data:
-        pca = PCA(n_components=12)
-        h_data = trial_data[env]
-        h_reduced = pca.fit_transform(h_data.reshape((-1, h_data.shape[-1])))
-        h_reduced = h_reduced.reshape((h_data.shape[0], h_data.shape[1], 12))
-
-        trial_data_h.append(h_reduced)
-
-        # 1 is for extension movements in extension-retraction tasks
-        if "1" in env:
-            trial_data_colors.append("pink")
-        # 2 is for retraction movements in extension-retraction tasks
-        elif "2" in env:
-            trial_data_colors.append("purple")
-        # else is just extension movements
-        else:
-            trial_data_colors.append("blue")
-
-    rows = []
-    for task1 in trial_data_h:
-        cols = []
-        for task2 in trial_data_h:
-            _, _, disparity = scipy.spatial.procrustes(task1, task2)
-            cols.append(np.sqrt(disparity))
-        rows.append(cols)
-    similarities = np.array(rows)
-
-    procrustes_data = {"similarities": similarities, "colors": trial_data_colors}
-
-    with open(os.path.join(model_path, "procrustes_similarity.txt"), "wb") as f:
-        pickle.dump(procrustes_data, f)
-
-    dynamics_geometry_scatter(
-        model_name, exp_path, "procrustes_similarity.txt", "neural_procrustes_scatter"
-    )
-    dynamics_geometry_heatmap(
-        model_name,
-        exp_path,
-        "procrustes_similarity.txt",
-        "neural_procrustes_similarity_vis",
-    )
-
-
-def silhouette_scores(data, labels, num_clusters=3):
-    silhouette_values = sklearn.metrics.silhouette_samples(data, labels)
-    means_lst = []
-    for label in range(num_clusters):
-        means_lst.append(silhouette_values[labels == label].mean())
-    return means_lst
-
-
-def task_similarity_classification(model_name, load_file_name, save_name):
-    model_path = f"checkpoints/{model_name}"
-    exp_path = f"results/{model_name}/compositionality/dsa"
-
-    data = load_pickle(os.path.join(model_path, load_file_name))
-    similarities = data["similarities"]
-    pca = PCA(n_components=2)
-    similarities = pca.fit_transform(similarities)
-    labels = np.ones(shape=(15,))
-    for i, color in enumerate(data["colors"]):
-        if color == "blue":
-            labels[i] = 0
-        elif color == "pink":
-            labels[i] = 1
-        elif color == "purple":
-            labels[i] = 2
-
-    means_dsa = silhouette_scores(similarities, labels, 3)
-
-    fig = plt.figure(figsize=(4, 4))
-    ax = fig.add_subplot(111)  # or projection='3d'
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-
-    x = ["Ext.", "Ext. (long)", "Ret."]
-    plt.bar(
-        x,
-        means_dsa,
-        color=["blue", "pink", "purple"],
-        capsize=10,
-        edgecolor="black",
-        alpha=0.75,
-    )
-    plt.xticks([])
-    save_fig(os.path.join(exp_path, save_name), eps=True)
-
-
-######################################################
 #            Rule Input Experiments                  #
 ######################################################
 
 
 def _replace_rule_input(composite_inp, obs):
+    """Internal helper for the analysis routines in this module.
+
+    Parameters are supplied by the public experiment functions rather than the
+    command line directly. The helper keeps repeated data preparation, plotting,
+    or numerical logic in one place so figure-generation wrappers stay concise.
+    """
     B, _ = obs.shape
     # This will not account for greater than two
     if composite_inp.dim() < 2:
@@ -566,6 +397,12 @@ def _create_composite_input(desired_movement, options):
     # The composite inputs that generate that movement will be manually crafted and tested
 
     # Desired movement can be any movement except reach and reachback
+    """Internal helper for the analysis routines in this module.
+
+    Parameters are supplied by the public experiment functions rather than the
+    command line directly. The helper keeps repeated data preparation, plotting,
+    or numerical logic in one place so figure-generation wrappers stay concise.
+    """
     if desired_movement == "Reach":
         reach_inp = torch.zeros(size=(options["batch_size"], 1))
         clkcr_inp = nn.Parameter(torch.ones(size=(options["batch_size"], 1)))
@@ -673,12 +510,12 @@ def composite_input_optimization(
     --------
     trial_data : dict
         Dictionary containing recorded trajectories and internal states for the episode, including:
-            - 'h', 'x': hidden and internal states
-            - 'action': actions taken by the model
-            - 'obs': observations received
-            - 'xy', 'tg': fingertip positions and target positions
-            - 'muscle_acts': muscle activations
-            - 'epoch_bounds': dictionary from the environment
+        - 'h', 'x': hidden and internal states
+        - 'action': actions taken by the model
+        - 'obs': observations received
+        - 'xy', 'tg': fingertip positions and target positions
+        - 'muscle_acts': muscle activations
+        - 'epoch_bounds': dictionary from the environment
     """
 
     test = Test(
@@ -737,12 +574,12 @@ def composite_input_optimization(
 
             x, h, action = policy(obs, x, h, noise=noise)
 
-            # Take step in motornet environment
+            # Advance the environment with the current policy action.
             obs, _, terminated, info = env_tmp.step(timesteps, action=action)
 
             timesteps += 1
 
-            # Save all information regarding episode step
+            # Store step-wise model state, inputs, actions, and endpoint position.
             trial_data["h"].append(h.unsqueeze(1))  # trajectories
             trial_data["x"].append(x.unsqueeze(1))  # trajectories
             trial_data["action"].append(action.unsqueeze(1))  # targets
@@ -828,12 +665,12 @@ def test_sequential_inputs(
     --------
     trial_data : dict
         Dictionary containing recorded trajectories and internal states for the episode, including:
-            - 'h', 'x': hidden and internal states
-            - 'action': actions taken by the model
-            - 'obs': observations received
-            - 'xy', 'tg': fingertip positions and target positions
-            - 'muscle_acts': muscle activations
-            - 'epoch_bounds': dictionary from the environment
+        - 'h', 'x': hidden and internal states
+        - 'action': actions taken by the model
+        - 'obs': observations received
+        - 'xy', 'tg': fingertip positions and target positions
+        - 'muscle_acts': muscle activations
+        - 'epoch_bounds': dictionary from the environment
     """
 
     effector = mn.effector.RigidTendonArm26(mn.muscle.MujocoHillMuscle())
@@ -897,12 +734,12 @@ def test_sequential_inputs(
 
             x, h, action = policy(obs, x, h, noise=noise)
 
-            # Take step in motornet environment
+            # Advance the environment with the current policy action.
             obs, _, terminated, info = retraction_env.step(timesteps, action=action)
 
         timesteps += 1
 
-        # Save all information regarding episode step
+        # Store step-wise model state, inputs, actions, and endpoint position.
         trial_data["h"].append(h.unsqueeze(1))  # trajectories
         trial_data["x"].append(x.unsqueeze(1))  # trajectories
         trial_data["action"].append(action.unsqueeze(1))  # targets
@@ -926,6 +763,13 @@ def test_sequential_inputs(
 
 
 def sequential_input_kinematics(model_name, extension, retraction):
+    """Run the research analysis encoded by ``sequential_input_kinematics``.
+
+    This function is part of the experiment/utility layer used to reproduce
+    model analyses. Inputs are provided by the command-line dispatcher or by
+    higher-level wrappers, and outputs are saved to the established checkpoint
+    or results directories.
+    """
     model_path = f"checkpoints/{model_name}"
     exp_path = (
         f"results/{model_name}/compositionality/sequential_rule_inputs/kinematics"

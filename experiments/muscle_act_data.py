@@ -73,13 +73,25 @@ MULTITASK_MODEL_ENV_NO_FEEDBACK = {
 
 
 def _to_numpy(data):
+    """Convert tensors or array-like objects to NumPy arrays for analysis code.
+
+        Torch tensors are detached and moved to CPU before conversion so plotting,
+        scikit-learn, and SciPy functions can consume the result without preserving
+        autograd state.
+    """
     if hasattr(data, "detach"):
         return data.detach().cpu().numpy()
     return np.asarray(data)
 
 
 def collect_muscle_data(model_dict, save_name):
-    """Collect muscle data from one task-specific RNN per matching environment."""
+    """Collect or visualize muscle activation trajectories for task conditions.
+
+        These helpers either cache muscle activations produced by trained models or
+        plot cached/generated activations across task, speed, delay, and direction
+        conditions. The saved figures are intended for comparing muscle-level output
+        structure across model variants.
+    """
     reach_conds = np.arange(0, 32)
     speed_conds = np.arange(0, 10)
     delay_conds = np.arange(0, 3)
@@ -124,22 +136,57 @@ def collect_muscle_data(model_dict, save_name):
 
 
 def collect_muscle_data_feedback():
+    """Run the research analysis encoded by ``collect_muscle_data_feedback``.
+
+        This function is part of the experiment/utility layer used to reproduce
+        model analyses. Inputs are provided by the command-line dispatcher or by
+        higher-level wrappers, and outputs are saved to the established checkpoint
+        or results directories.
+    """
     collect_muscle_data(INDIVIDUAL_MODEL_ENV, "individual_rnns")
 
 
 def collect_muscle_data_nofeedback():
+    """Run the research analysis encoded by ``collect_muscle_data_nofeedback``.
+
+        This function is part of the experiment/utility layer used to reproduce
+        model analyses. Inputs are provided by the command-line dispatcher or by
+        higher-level wrappers, and outputs are saved to the established checkpoint
+        or results directories.
+    """
     collect_muscle_data(INDIVIDUAL_MODEL_ENV_NO_FEEDBACK, "individual_rnns_nofeedback")
 
 
 def collect_muscle_data_feedback_multitask():
+    """Run the research analysis encoded by ``collect_muscle_data_feedback_multitask``.
+
+        This function is part of the experiment/utility layer used to reproduce
+        model analyses. Inputs are provided by the command-line dispatcher or by
+        higher-level wrappers, and outputs are saved to the established checkpoint
+        or results directories.
+    """
     collect_muscle_data(MULTITASK_MODEL_ENV, "rnn256_softplus_latest")
 
 
 def collect_muscle_data_nofeedback_multitask():
+    """Run the research analysis encoded by ``collect_muscle_data_nofeedback_multitask``.
+
+        This function is part of the experiment/utility layer used to reproduce
+        model analyses. Inputs are provided by the command-line dispatcher or by
+        higher-level wrappers, and outputs are saved to the established checkpoint
+        or results directories.
+    """
     collect_muscle_data(MULTITASK_MODEL_ENV_NO_FEEDBACK, "rnn256_softplus_nofeedback")
 
 
 def iter_muscle_conditions(muscle_data):
+    """Run the research analysis encoded by ``iter_muscle_conditions``.
+
+        This function is part of the experiment/utility layer used to reproduce
+        model analyses. Inputs are provided by the command-line dispatcher or by
+        higher-level wrappers, and outputs are saved to the established checkpoint
+        or results directories.
+    """
     for env_name, speed_data in muscle_data["tasks"].items():
         for speed, condition_data in speed_data.items():
             if "obs" in condition_data:
@@ -150,6 +197,12 @@ def iter_muscle_conditions(muscle_data):
 
 
 def _plot_muscle_activity(muscle_acts, save_path):
+    """Internal helper for the analysis routines in this module.
+
+        Parameters are supplied by the public experiment functions rather than the
+        command line directly. The helper keeps repeated data preparation, plotting,
+        or numerical logic in one place so figure-generation wrappers stay concise.
+    """
     fig, muscle_ax = plt.subplots(1, 1, figsize=(8, 4), sharex=True)
     colors = plt.cm.tab10(np.linspace(0, 1, muscle_acts.shape[-1]))
     for muscle_idx, color in enumerate(colors):
@@ -179,7 +232,13 @@ def _plot_muscle_activity(muscle_acts, save_path):
 
 
 def plot_muscle_data(model_name):
-    """Plot saved muscle activity for each task and speed."""
+    """Collect or visualize muscle activation trajectories for task conditions.
+
+        These helpers either cache muscle activations produced by trained models or
+        plot cached/generated activations across task, speed, delay, and direction
+        conditions. The saved figures are intended for comparing muscle-level output
+        structure across model variants.
+    """
     model_path = f"checkpoints/{model_name}"
     muscle_data = load_pickle(os.path.join(model_path, "muscle_act_data.pkl"))
     save_path = os.path.join("results", "supervised_data", model_name)
@@ -196,7 +255,13 @@ def plot_muscle_data(model_name):
 
 
 def plot_model_muscle_activity(model_name, direction_step=4, delay_cond=1):
-    """Run a model on each task/speed and plot generated muscle activity."""
+    """Collect or visualize muscle activation trajectories for task conditions.
+
+        These helpers either cache muscle activations produced by trained models or
+        plot cached/generated activations across task, speed, delay, and direction
+        conditions. The saved figures are intended for comparing muscle-level output
+        structure across model variants.
+    """
     model_path = f"checkpoints/{model_name}"
     save_path = os.path.join("results", model_name, "muscle_activity")
     test = Test(model_path, model_name)

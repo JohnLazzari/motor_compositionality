@@ -20,12 +20,12 @@ plt.rcParams.update({"font.size": 18})  # Sets default font size for all text
 
 
 def plot_test_performance(model_name):
-    """
-    This function will plot the validation loss of the model
-    for each env during training
+    """Plot saved validation or transfer-loss traces for model comparison.
 
-    Args:
-        model_name (str): name of model that was saved
+        The function reads cached training logs from the checkpoint directory,
+        formats the relevant task traces with consistent axes and line styles, and
+        writes the figure into the model's results tree. No model evaluation is run
+        during plotting.
     """
     exp_path = f"results/{model_name}/performance"
 
@@ -46,23 +46,20 @@ def plot_test_performance(model_name):
     plt.xlabel("Iterations (500)")
     plt.ylabel("Validation Loss")
 
-    # Get the current axes
+    # Remove nonessential plot spines before saving.
     ax = plt.gca()
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     save_fig(os.path.join(exp_path, "testing_performance"), eps=True)
 
 
-# TODO update this function
 def plot_test_performance_held_out(model_name):
-    """
-    Plots the validation performance for tasks
+    """Plot saved validation or transfer-loss traces for model comparison.
 
-    Args:
-        config_path (_type_): _description_
-        model_path (_type_): _description_
-        model_file (_type_): _description_
-        exp_path (_type_): _description_
+        The function reads cached training logs from the checkpoint directory,
+        formats the relevant task traces with consistent axes and line styles, and
+        writes the figure into the model's results tree. No model evaluation is run
+        during plotting.
     """
     model_path = f"checkpoints/{model_name}"
     model_path_baseline = f"checkpoints/{model_name}"
@@ -84,7 +81,7 @@ def plot_test_performance_held_out(model_name):
         for line in f:
             for env in env_list:
                 if f"{env}|" in line:
-                    # Split at the string and get the part after
+                    # Parse the logged scalar after the task-name delimiter.
                     after = line.split(f"{env}|", 1)[1].strip()
                     testing_performance[env].append(float(after))
 
@@ -92,7 +89,7 @@ def plot_test_performance_held_out(model_name):
         for line in f:
             for env in env_list:
                 if f"{env}|" in line:
-                    # Split at the string and get the part after
+                    # Parse the logged scalar after the task-name delimiter.
                     after = line.split(f"{env}|", 1)[1].strip()
                     testing_performance_baseline[env].append(float(after))
 
@@ -105,10 +102,9 @@ def plot_test_performance_held_out(model_name):
             color=colors[i],
             alpha=0.5,
         )
-        # Set custom dash pattern: [dash_length, gap_length]
-        baseline.set_dashes([1, 1])  # Short dashes and short gaps
+        baseline.set_dashes([1, 1])
 
-    # Get the current axes
+    # Remove nonessential plot spines before saving.
     ax = plt.gca()
     ax.set_ylim([0, 0.2])
     ax.spines["top"].set_visible(False)
@@ -116,8 +112,14 @@ def plot_test_performance_held_out(model_name):
     save_fig(os.path.join(exp_path, "testing_performance"), eps=True)
 
 
-# TODO update this function
 def plot_transfer_losses():
+    """Plot saved validation or transfer-loss traces for model comparison.
+
+        The function reads cached training logs from the checkpoint directory,
+        formats the relevant task traces with consistent axes and line styles, and
+        writes the figure into the model's results tree. No model evaluation is run
+        during plotting.
+    """
     model_names = [
         "rnn256_softplus_heldout_transfer",
         "rnn256_softplus_heldout_sin_transfer",
@@ -143,7 +145,7 @@ def plot_transfer_losses():
 
 
 if __name__ == "__main__":
-    ### PARAMETERS ###
+    # Dispatch the experiment selected by config.config_parser().
     parser = config.config_parser()
     args = parser.parse_args()
 

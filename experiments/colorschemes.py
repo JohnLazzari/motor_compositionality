@@ -16,8 +16,19 @@ from matplotlib.cm import ScalarMappable
 from matplotlib.colors import Normalize
 from utils.plot_utils import save_fig
 
+"""
+Draw direction, speed, and interpolation colorschemes
+"""
+
 
 def directions():
+    """Run the research analysis encoded by ``directions``.
+
+        This function is part of the experiment/utility layer used to reproduce
+        model analyses. Inputs are provided by the command-line dispatcher or by
+        higher-level wrappers, and outputs are saved to the established checkpoint
+        or results directories.
+    """
     exp_path = "results/colorschemes"
 
     colors = plt.cm.inferno(np.linspace(0, 1, 8))
@@ -42,6 +53,13 @@ def directions():
 
 
 def speeds():
+    """Run the research analysis encoded by ``speeds``.
+
+        This function is part of the experiment/utility layer used to reproduce
+        model analyses. Inputs are provided by the command-line dispatcher or by
+        higher-level wrappers, and outputs are saved to the established checkpoint
+        or results directories.
+    """
     exp_path = "results/colorschemes"
 
     colors = plt.cm.plasma(np.linspace(0, 1, 5))
@@ -63,6 +81,13 @@ def speeds():
 
 
 def interpolation():
+    """Run the research analysis encoded by ``interpolation``.
+
+        This function is part of the experiment/utility layer used to reproduce
+        model analyses. Inputs are provided by the command-line dispatcher or by
+        higher-level wrappers, and outputs are saved to the established checkpoint
+        or results directories.
+    """
     exp_path = "results/colorschemes"
 
     # Create figure
@@ -90,4 +115,3 @@ if __name__ == "__main__":
     directions()
     speeds()
     interpolation()
-

@@ -23,7 +23,6 @@ class RNNPolicy(nn.Module):
         device="cpu",
         output_activation="sigmoid",
         add_new_rule_inputs=False,
-        num_new_inputs=10,
     ):
         super().__init__()
 
@@ -71,7 +70,7 @@ class RNNPolicy(nn.Module):
             This can probably be done much easier by simply adding an input region with 2 inputs
         """
         if add_new_rule_inputs:
-            self.mrnn.add_input_region("input_new_rules", num_new_inputs)
+            self.mrnn.add_input_region("input_new_rules", 10)
             self.mrnn.add_input_connection("input_new_rules", "region")
 
             self.mrnn.add_input_region("condition", inp_size - 10)
@@ -82,9 +81,6 @@ class RNNPolicy(nn.Module):
                 .connections["region"]["parameter"]
                 .data[:, 10:]
             )
-
-            # Since were just deleting make sure this is in check
-            self.mrnn.total_num_inputs = inp_size - 10 + num_new_inputs
 
             del self.mrnn.inp_dict["input"]
 

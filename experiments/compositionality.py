@@ -46,6 +46,13 @@ plt.rcParams.update({"font.size": 18})  # Sets default font size for all text
 def delay_primitives_neural_extension(
     model_name, use_tdr=True, average=True, add_new_rule_inputs=False, plot_3d=False
 ):
+    """Run the research analysis encoded by ``delay_primitives_neural_extension``.
+
+    This function is part of the experiment/utility layer used to reproduce
+    model analyses. Inputs are provided by the command-line dispatcher or by
+    higher-level wrappers, and outputs are saved to the established checkpoint
+    or results directories.
+    """
     plot_primitive_axes(
         model_name,
         "delay",
@@ -61,6 +68,13 @@ def delay_primitives_neural_extension(
 def movement_primitives_neural_extension(
     model_name, use_tdr=True, average=True, add_new_rule_inputs=False, plot_3d=False
 ):
+    """Run the research analysis encoded by ``movement_primitives_neural_extension``.
+
+    This function is part of the experiment/utility layer used to reproduce
+    model analyses. Inputs are provided by the command-line dispatcher or by
+    higher-level wrappers, and outputs are saved to the established checkpoint
+    or results directories.
+    """
     plot_primitive_axes(
         model_name,
         "extension",
@@ -76,6 +90,13 @@ def movement_primitives_neural_extension(
 def hold_primitives_neural_extension(
     model_name, use_tdr=True, average=True, add_new_rule_inputs=False, plot_3d=False
 ):
+    """Run the research analysis encoded by ``hold_primitives_neural_extension``.
+
+    This function is part of the experiment/utility layer used to reproduce
+    model analyses. Inputs are provided by the command-line dispatcher or by
+    higher-level wrappers, and outputs are saved to the established checkpoint
+    or results directories.
+    """
     plot_primitive_axes(
         model_name,
         "hold",
@@ -91,6 +112,13 @@ def hold_primitives_neural_extension(
 def delay_primitives_neural_extension_retraction(
     model_name, use_tdr=True, average=True, add_new_rule_inputs=False, plot_3d=False
 ):
+    """Run the research analysis encoded by ``delay_primitives_neural_extension_retraction``.
+
+    This function is part of the experiment/utility layer used to reproduce
+    model analyses. Inputs are provided by the command-line dispatcher or by
+    higher-level wrappers, and outputs are saved to the established checkpoint
+    or results directories.
+    """
     plot_primitive_axes(
         model_name,
         "delay",
@@ -106,6 +134,13 @@ def delay_primitives_neural_extension_retraction(
 def extension_primitives_neural_extension_retraction(
     model_name, use_tdr=True, average=True, add_new_rule_inputs=False, plot_3d=False
 ):
+    """Run the research analysis encoded by ``extension_primitives_neural_extension_retraction``.
+
+    This function is part of the experiment/utility layer used to reproduce
+    model analyses. Inputs are provided by the command-line dispatcher or by
+    higher-level wrappers, and outputs are saved to the established checkpoint
+    or results directories.
+    """
     plot_primitive_axes(
         model_name,
         "extension",
@@ -121,6 +156,13 @@ def extension_primitives_neural_extension_retraction(
 def retraction_primitives_neural_extension_retraction(
     model_name, use_tdr=True, average=True, add_new_rule_inputs=False, plot_3d=False
 ):
+    """Run the research analysis encoded by ``retraction_primitives_neural_extension_retraction``.
+
+    This function is part of the experiment/utility layer used to reproduce
+    model analyses. Inputs are provided by the command-line dispatcher or by
+    higher-level wrappers, and outputs are saved to the established checkpoint
+    or results directories.
+    """
     plot_primitive_axes(
         model_name,
         "retraction",
@@ -134,6 +176,13 @@ def retraction_primitives_neural_extension_retraction(
 
 
 def run_all_neural_epoch_tdr(model_name):
+    """Run the full batch of related analyses defined by this helper.
+
+    The function calls the individual experiment wrappers in a fixed order so
+    that a complete figure or analysis panel can be regenerated from a single
+    command. Outputs are written by the called functions to their standard
+    results directories.
+    """
     delay_primitives_neural_extension(model_name)
     movement_primitives_neural_extension(model_name)
     hold_primitives_neural_extension(model_name)
@@ -143,6 +192,13 @@ def run_all_neural_epoch_tdr(model_name):
 
 
 def run_all_neural_epoch_pcs(model_name):
+    """Run the full batch of related analyses defined by this helper.
+
+    The function calls the individual experiment wrappers in a fixed order so
+    that a complete figure or analysis panel can be regenerated from a single
+    command. Outputs are written by the called functions to their standard
+    results directories.
+    """
     delay_primitives_neural_extension(model_name, use_tdr=False)
     movement_primitives_neural_extension(model_name, use_tdr=False)
     delay_primitives_neural_extension_retraction(model_name, use_tdr=False)
@@ -151,6 +207,13 @@ def run_all_neural_epoch_pcs(model_name):
 
 
 def run_all_neural_epoch_pcs_noaverage(model_name):
+    """Run the full batch of related analyses defined by this helper.
+
+    The function calls the individual experiment wrappers in a fixed order so
+    that a complete figure or analysis panel can be regenerated from a single
+    command. Outputs are written by the called functions to their standard
+    results directories.
+    """
     delay_primitives_neural_extension(model_name, average=False, use_tdr=False)
     movement_primitives_neural_extension(model_name, average=False, use_tdr=False)
     delay_primitives_neural_extension_retraction(
@@ -165,6 +228,13 @@ def run_all_neural_epoch_pcs_noaverage(model_name):
 
 
 def run_all_neural_epoch_pcs_noaverage_3d(model_name):
+    """Run the full batch of related analyses defined by this helper.
+
+    The function calls the individual experiment wrappers in a fixed order so
+    that a complete figure or analysis panel can be regenerated from a single
+    command. Outputs are written by the called functions to their standard
+    results directories.
+    """
     delay_primitives_neural_extension(
         model_name, average=False, plot_3d=True, use_tdr=False
     )
@@ -183,6 +253,13 @@ def run_all_neural_epoch_pcs_noaverage_3d(model_name):
 
 
 def run_all_neural_epoch_pcs_transfer(model_name):
+    """Run the full batch of related analyses defined by this helper.
+
+    The function calls the individual experiment wrappers in a fixed order so
+    that a complete figure or analysis panel can be regenerated from a single
+    command. Outputs are written by the called functions to their standard
+    results directories.
+    """
     delay_primitives_neural_extension(model_name, add_new_rule_inputs=True)
     movement_primitives_neural_extension(model_name, add_new_rule_inputs=True)
     delay_primitives_neural_extension_retraction(model_name, add_new_rule_inputs=True)
@@ -197,6 +274,13 @@ def run_all_neural_epoch_pcs_transfer(model_name):
 def delay_primitives_muscle_extension(
     model_name, use_tdr=True, add_new_rule_inputs=False, plot_3d=False
 ):
+    """Run the research analysis encoded by ``delay_primitives_muscle_extension``.
+
+    This function is part of the experiment/utility layer used to reproduce
+    model analyses. Inputs are provided by the command-line dispatcher or by
+    higher-level wrappers, and outputs are saved to the established checkpoint
+    or results directories.
+    """
     plot_primitive_axes(
         model_name,
         "delay",
@@ -211,6 +295,13 @@ def delay_primitives_muscle_extension(
 def movement_primitives_muscle_extension(
     model_name, use_tdr=True, add_new_rule_inputs=False, plot_3d=False
 ):
+    """Run the research analysis encoded by ``movement_primitives_muscle_extension``.
+
+    This function is part of the experiment/utility layer used to reproduce
+    model analyses. Inputs are provided by the command-line dispatcher or by
+    higher-level wrappers, and outputs are saved to the established checkpoint
+    or results directories.
+    """
     plot_primitive_axes(
         model_name,
         "extension",
@@ -225,6 +316,13 @@ def movement_primitives_muscle_extension(
 def hold_primitives_muscle_extension(
     model_name, use_tdr=True, add_new_rule_inputs=False, plot_3d=False
 ):
+    """Run the research analysis encoded by ``hold_primitives_muscle_extension``.
+
+    This function is part of the experiment/utility layer used to reproduce
+    model analyses. Inputs are provided by the command-line dispatcher or by
+    higher-level wrappers, and outputs are saved to the established checkpoint
+    or results directories.
+    """
     plot_primitive_axes(
         model_name,
         "hold",
@@ -239,6 +337,13 @@ def hold_primitives_muscle_extension(
 def delay_primitives_muscle_extension_retraction(
     model_name, use_tdr=True, add_new_rule_inputs=False, plot_3d=False
 ):
+    """Run the research analysis encoded by ``delay_primitives_muscle_extension_retraction``.
+
+    This function is part of the experiment/utility layer used to reproduce
+    model analyses. Inputs are provided by the command-line dispatcher or by
+    higher-level wrappers, and outputs are saved to the established checkpoint
+    or results directories.
+    """
     plot_primitive_axes(
         model_name,
         "delay",
@@ -253,6 +358,13 @@ def delay_primitives_muscle_extension_retraction(
 def extension_primitives_muscle_extension_retraction(
     model_name, use_tdr=True, add_new_rule_inputs=False, plot_3d=False
 ):
+    """Run the research analysis encoded by ``extension_primitives_muscle_extension_retraction``.
+
+    This function is part of the experiment/utility layer used to reproduce
+    model analyses. Inputs are provided by the command-line dispatcher or by
+    higher-level wrappers, and outputs are saved to the established checkpoint
+    or results directories.
+    """
     plot_primitive_axes(
         model_name,
         "extension",
@@ -267,6 +379,13 @@ def extension_primitives_muscle_extension_retraction(
 def retraction_primitives_muscle_extension_retraction(
     model_name, use_tdr=True, add_new_rule_inputs=False, plot_3d=False
 ):
+    """Run the research analysis encoded by ``retraction_primitives_muscle_extension_retraction``.
+
+    This function is part of the experiment/utility layer used to reproduce
+    model analyses. Inputs are provided by the command-line dispatcher or by
+    higher-level wrappers, and outputs are saved to the established checkpoint
+    or results directories.
+    """
     plot_primitive_axes(
         model_name,
         "retraction",
@@ -279,12 +398,26 @@ def retraction_primitives_muscle_extension_retraction(
 
 
 def run_all_muscle_epoch_tdr(model_name):
+    """Run the full batch of related analyses defined by this helper.
+
+    The function calls the individual experiment wrappers in a fixed order so
+    that a complete figure or analysis panel can be regenerated from a single
+    command. Outputs are written by the called functions to their standard
+    results directories.
+    """
     delay_primitives_muscle_extension(model_name)
     movement_primitives_muscle_extension(model_name)
     hold_primitives_muscle_extension(model_name)
 
 
 def run_all_muscle_epoch_pcs(model_name):
+    """Run the full batch of related analyses defined by this helper.
+
+    The function calls the individual experiment wrappers in a fixed order so
+    that a complete figure or analysis panel can be regenerated from a single
+    command. Outputs are written by the called functions to their standard
+    results directories.
+    """
     delay_primitives_muscle_extension(model_name, use_tdr=False)
     movement_primitives_muscle_extension(model_name, use_tdr=False)
     delay_primitives_muscle_extension_retraction(model_name, use_tdr=False)
@@ -292,10 +425,17 @@ def run_all_muscle_epoch_pcs(model_name):
     retraction_primitives_muscle_extension_retraction(model_name, use_tdr=False)
 
 
-#################### Composite Input Experiments ###########################3
+#################### Composite Input Experiments ###########################
 
 
 def run_composite_input_optimization(model_name):
+    """Run the research analysis encoded by ``run_composite_input_optimization``.
+
+    This function is part of the experiment/utility layer used to reproduce
+    model analyses. Inputs are provided by the command-line dispatcher or by
+    higher-level wrappers, and outputs are saved to the established checkpoint
+    or results directories.
+    """
     model_path = f"checkpoints/{model_name}"
     options = {
         "batch_size": 8,
@@ -312,7 +452,7 @@ def run_composite_input_optimization(model_name):
         )
         all_trial_data[env] = trial_data
 
-    # Save all information of inputs across envs
+    # Persist optimized rule inputs and resulting trial data for later plots.
     save_name = "composite_rule_inputs.pkl"
     fname = os.path.join(model_path, save_name)
     with open(fname, "wb") as f:
@@ -320,6 +460,14 @@ def run_composite_input_optimization(model_name):
 
 
 def plot_composite_input_loss(model_name):
+    """Generate and save the plot associated with this analysis helper.
+
+    The helper prepares the model path, loads or simulates the required trial
+    data, applies the local analysis transform, and writes the resulting figure
+    to the corresponding ``results`` subdirectory. It does not return analysis
+    data; downstream use should read the saved figure or the cached inputs used
+    to create it.
+    """
     exp_path = f"results/{model_name}/compositionality/composite_rule_inputs/losses"
     load_name = f"checkpoints/{model_name}/composite_rule_inputs.pkl"
     trial_data = load_pickle(load_name)
@@ -332,8 +480,16 @@ def plot_composite_input_loss(model_name):
     save_fig(os.path.join(exp_path, "optimization_losses"), eps=True)
 
 
-# Get the loss from every composite input on each environment and get the heat map
+# Plot optimized composite rule inputs as heat maps for each extension task.
 def plot_composite_input_heat_map(model_name):
+    """Generate and save the plot associated with this analysis helper.
+
+    The helper prepares the model path, loads or simulates the required trial
+    data, applies the local analysis transform, and writes the resulting figure
+    to the corresponding ``results`` subdirectory. It does not return analysis
+    data; downstream use should read the saved figure or the cached inputs used
+    to create it.
+    """
     exp_path = f"results/{model_name}/compositionality/composite_rule_inputs/heat_map"
     load_name = f"checkpoints/{model_name}/composite_rule_inputs.pkl"
     trial_data = load_pickle(load_name)
@@ -347,9 +503,26 @@ def plot_composite_input_heat_map(model_name):
         save_fig(os.path.join(exp_path, f"extension_heat_map_{env}"), eps=True)
 
 
-# Get the loss from every composite input on each environment and get the heat map
+# Compare standard-rule and composite-rule kinematics for each extension task.
 def plot_composite_input_kinematics(model_name):
+    """Generate and save the plot associated with this analysis helper.
+
+    The helper prepares the model path, loads or simulates the required trial
+    data, applies the local analysis transform, and writes the resulting figure
+    to the corresponding ``results`` subdirectory. It does not return analysis
+    data; downstream use should read the saved figure or the cached inputs used
+    to create it.
+    """
+
     def plot_env_kinematics(standard_xy, composite_xy):
+        """Generate and save the plot associated with this analysis helper.
+
+        The helper prepares the model path, loads or simulates the required trial
+        data, applies the local analysis transform, and writes the resulting figure
+        to the corresponding ``results`` subdirectory. It does not return analysis
+        data; downstream use should read the saved figure or the cached inputs used
+        to create it.
+        """
         _, ax = empty_2d_ax()
         for i, batch in enumerate(standard_xy):
             ax.plot(
@@ -403,17 +576,25 @@ def plot_composite_input_kinematics(model_name):
 
     for env_name, env in extension_dict.items():
         standard_trial = test.trial(options, env)
-        plot_env_kinematics(standard_trial["xy"], trial_data[env_name]["xy"])
+        plot_env_kinematics(standard_trial["xy"], trial_data[env_name]["xy"][::2])
         save_fig(os.path.join(exp_path, f"extension_kinematics_{env_name}"), eps=True)
 
 
 def plot_composite_input_init(model_name):
+    """Generate and save the plot associated with this analysis helper.
+
+    The helper prepares the model path, loads or simulates the required trial
+    data, applies the local analysis transform, and writes the resulting figure
+    to the corresponding ``results`` subdirectory. It does not return analysis
+    data; downstream use should read the saved figure or the cached inputs used
+    to create it.
+    """
     exp_path = f"results/{model_name}/compositionality/composite_rule_inputs/init_cond"
     load_name = f"checkpoints/{model_name}/composite_rule_inputs.pkl"
     trial_data = load_pickle(load_name)
     colors_envs = plt.cm.tab10(np.linspace(0, 1, len(env_dict)))
 
-    # TODO fix this
+    # Plot baseline delay states and optimized composite delay trajectories in a shared PCA space.
     env_hs, _ = get_epoch_act(
         model_name, "delay", "extension", "h", delay_cond=2, batch_size=32
     )
@@ -473,30 +654,46 @@ def plot_composite_input_init(model_name):
 
 
 def _model_name_from_checkpoint(model_path):
+    """Return the final path component of a checkpoint directory.
+
+    This is used when a function receives a checkpoint path but downstream
+    ``Test`` helpers expect the corresponding model-name string.
+    """
     return os.path.basename(os.path.normpath(model_path))
 
 
 def _to_numpy(data):
+    """Convert tensors or array-like objects to NumPy arrays for analysis code.
+
+    Torch tensors are detached and moved to CPU before conversion so plotting,
+    scikit-learn, and SciPy functions can consume the result without preserving
+    autograd state.
+    """
     if hasattr(data, "detach"):
         return data.detach().cpu().numpy()
     return np.asarray(data)
 
 
 def _kinematic_l1_loss(x1, x2):
+    """Internal helper for the analysis routines in this module.
+
+    Parameters are supplied by the public experiment functions rather than the
+    command line directly. The helper keeps repeated data preparation, plotting,
+    or numerical logic in one place so figure-generation wrappers stay concise.
+    """
     x1 = _to_numpy(x1)
     x2 = _to_numpy(x2)
     return np.mean(np.sum(np.abs(x1 - x2), axis=-1))
 
 
-def composite_input_kinematic_loss_difference():
+def composite_input_kinematic_loss_difference_models():
     """
-    Compare standard-rule and composite-rule kinematic losses for four models.
+    Compare composite-rule kinematic changes across four model variants.
 
-    For each model, this runs the five extension tasks with speed_cond=1 and
-    eight directions, matching the composite-input optimization setup. The bar
-    value is standard-rule L1 loss minus composite-rule L1 loss, averaged across
-    extension tasks. Positive values mean the composite input reduced kinematic
-    error relative to the standard rule input.
+    For each model, this evaluates the five extension tasks with speed_cond=1
+    and eight directions. Each bar is the average L1 distance between the
+    standard-rule trajectory and the composite-rule trajectory across extension
+    tasks, with task-wise standard deviation error bars.
     """
     model_paths = [
         "checkpoints/rnn256_softplus_latest",
@@ -512,9 +709,9 @@ def composite_input_kinematic_loss_difference():
     ]
     model_colors = {
         "feedback": "#4C78A8",
-        "muscle act feedback": "#72B7B2",
-        "muscle act feedback multitask": "#E45756",
         "no feedback": "#7F6AAD",
+        "muscle act feedback multitask": "#E45756",
+        "muscle act feedback": "#72B7B2",
     }
     colors = [model_colors[model_label] for model_label in model_labels]
     options = {
@@ -599,17 +796,24 @@ def composite_input_kinematic_loss_difference():
 
 
 def run_all_sequential_input_kinematics(model_name):
+    """Run the full batch of related analyses defined by this helper.
+
+    The function calls the individual experiment wrappers in a fixed order so
+    that a complete figure or analysis panel can be regenerated from a single
+    command. Outputs are written by the called functions to their standard
+    results directories.
+    """
     for ext in extension_dict:
         for ret in retraction_dict:
             sequential_input_kinematics(model_name, ext, ret)
 
 
 if __name__ == "__main__":
-    ### PARAMETERS ###
+    # Dispatch the experiment selected by config.config_parser().
     parser = config.config_parser()
     args = parser.parse_args()
 
-    # Epoch pcs
+    # Epoch PCA/TDR analyses.
     if args.experiment == "run_all_neural_epoch_pcs":
         run_all_neural_epoch_pcs(args.model_name)
     if args.experiment == "run_all_neural_epoch_tdr":
@@ -623,7 +827,7 @@ if __name__ == "__main__":
     elif args.experiment == "run_all_muscle_epoch_tdr":
         run_all_muscle_epoch_tdr(args.model_name)
 
-    # composite input optimization experiments
+    # Composite rule-input optimization and visualization.
 
     elif args.experiment == "run_composite_input_optimization":
         run_composite_input_optimization(args.model_name)
@@ -635,49 +839,13 @@ if __name__ == "__main__":
         plot_composite_input_kinematics(args.model_name)
     elif args.experiment == "plot_composite_input_init":
         plot_composite_input_init(args.model_name)
-    elif args.experiment == "composite_input_kinematic_loss_difference":
-        composite_input_kinematic_loss_difference()
+    elif args.experiment == "composite_input_kinematic_loss_difference_models":
+        composite_input_kinematic_loss_difference_models()
 
-    # sequential rule input experiments
+    # Sequential rule-input experiments.
 
     elif args.experiment == "run_all_sequential_input_kinematics":
         run_all_sequential_input_kinematics(args.model_name)
-
-    elif args.experiment == "neural_two_task_pcs_sinusoid_fullcircleclk":
-        neural_two_task_pcs_sinusoid_fullcircleclk(args.model_name)
-    elif args.experiment == "muscle_two_task_pcs_sinusoid_fullcircleclk":
-        muscle_two_task_pcs_sinusoid_fullcircleclk(args.model_name)
-    elif args.experiment == "neural_two_task_pcs_halfcircleclk_halfcirclecclk":
-        neural_two_task_pcs_halfcircleclk_halfcirclecclk(args.model_name)
-    elif args.experiment == "muscle_two_task_pcs_halfcircleclk_halfcirclecclk":
-        muscle_two_task_pcs_halfcircleclk_halfcirclecclk(args.model_name)
-
-    elif args.experiment == "run_all_epoch_pcs_transfer":
-        run_all_epoch_pcs_transfer(args.model_name)
-    elif args.experiment == "run_all_epoch_lda":
-        run_all_epoch_lda(args.model_name)
-    elif args.experiment == "run_all_epoch_lda_transfer":
-        run_all_epoch_lda_transfer(args.model_name)
-
-    elif args.experiment == "task_vaf_ratio":
-        task_vaf_ratio(args.model_name)
-
-    elif args.experiment == "dsa_similarity_matrix":
-        dsa_similarity_matrix(args.model_name)
-    elif args.experiment == "dsa_scatter":
-        dsa_scatter(args.model_name)
-    elif args.experiment == "dsa_heatmap":
-        dsa_heatmap(args.model_name)
-
-    elif args.experiment == "procrustes_similarity_matrix":
-        procrustes_similarity_matrix(args.model_name)
-    elif args.experiment == "procrustes_scatter":
-        procrustes_scatter(args.model_name)
-    elif args.experiment == "procrustes_heatmap":
-        procrustes_heatmap(args.model_name)
-
-    elif args.experiment == "task_similarity_classification":
-        task_similarity_classification(args.model_name)
 
     else:
         raise ValueError("Experiment not in this file")

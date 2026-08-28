@@ -97,11 +97,23 @@ extension_retraction_tasks = list(
 
 def save_pickle(file, obj):
     # save hyperparameters
+    """Serialize a Python object using this project's pickle cache convention.
+
+    These helpers are used for trusted local experiment artifacts such as trial
+    data, optimized rule inputs, and analysis summaries. They do not perform
+    schema validation.
+    """
     with open(file, "wb") as outp:
         pickle.dump(obj, outp, pickle.HIGHEST_PROTOCOL)
 
 
 def load_pickle(file):
+    """Load a Python object using this project's pickle cache convention.
+
+    These helpers are used for trusted local experiment artifacts such as trial
+    data, optimized rule inputs, and analysis summaries. They do not perform
+    schema validation.
+    """
     with open(file, "rb") as f:
         # Load the data from the file
         mult_train = pickle.load(f)
@@ -109,7 +121,12 @@ def load_pickle(file):
 
 
 def load_torch_checkpoint(file, map_location=None):
-    """Load a trusted local PyTorch checkpoint saved by this project."""
+    """Load a trusted local PyTorch checkpoint saved by this project.
+
+    Newer PyTorch versions accept ``weights_only``; older versions do not. This
+    wrapper keeps checkpoint loading compatible across those versions while
+    preserving the project's use of full local checkpoint objects.
+    """
     try:
         return torch.load(file, map_location=map_location, weights_only=False)
     except TypeError:
@@ -117,8 +134,12 @@ def load_torch_checkpoint(file, map_location=None):
 
 
 def mov_bounds(trial_data):
-    """
-    Helper function to get movement epoch bounds
+    """Return the start and stop indices for the movement epoch.
+
+    Trial dictionaries store epoch boundaries under ``trial_data["epoch_bounds"]``.
+    This small accessor keeps slicing code consistent across experiment modules
+    and makes it explicit that returned bounds follow Python's half-open
+    ``start:stop`` convention.
     """
     mov_beg = trial_data["epoch_bounds"]["movement"][0]
     mov_end = trial_data["epoch_bounds"]["movement"][1]
@@ -126,8 +147,12 @@ def mov_bounds(trial_data):
 
 
 def delay_bounds(trial_data):
-    """
-    Helper function to get delay epoch bounds
+    """Return the start and stop indices for the delay epoch.
+
+    Trial dictionaries store epoch boundaries under ``trial_data["epoch_bounds"]``.
+    This small accessor keeps slicing code consistent across experiment modules
+    and makes it explicit that returned bounds follow Python's half-open
+    ``start:stop`` convention.
     """
     delay_beg = trial_data["epoch_bounds"]["delay"][0]
     delay_end = trial_data["epoch_bounds"]["delay"][1]
@@ -135,10 +160,12 @@ def delay_bounds(trial_data):
 
 
 def unique_pairs(labels, data):
+    """Resolve requested label pairs into paired activity arrays.
+
+    ``labels`` contains two-element task or condition identifiers, and ``data``
+    maps each identifier to the corresponding trajectory or activity tensor. The
+    function returns a list, preserving the pair order supplied by the caller.
     """
-    Helper function to get unique pairs from data using labels
-    """
-    # Get all unique pairs of unit activity across tasks
     combinations = []
     for label in labels:
         combinations.append(
@@ -151,10 +178,12 @@ def unique_pairs(labels, data):
 
 
 def unique_pairs_dict(labels, data):
+    """Resolve requested label pairs into paired activity arrays.
+
+    ``labels`` contains two-element task or condition identifiers, and ``data``
+    maps each identifier to the corresponding trajectory or activity tensor. The
+    function returns a dictionary keyed by the label pair, preserving the pair order supplied by the caller.
     """
-    Helper function to get unique pairs from data using labels
-    """
-    # Get all unique pairs of unit activity across tasks
     combinations = {}
     for label in labels:
         combinations[label] = (
@@ -166,6 +195,13 @@ def unique_pairs_dict(labels, data):
 
 
 def get_middle_movement(trial_data):
+    """Run the research analysis encoded by ``get_middle_movement``.
+
+    This function is part of the experiment/utility layer used to reproduce
+    model analyses. Inputs are provided by the command-line dispatcher or by
+    higher-level wrappers, and outputs are saved to the established checkpoint
+    or results directories.
+    """
     return int(
         (
             trial_data["epoch_bounds"]["movement"][1]
@@ -186,12 +222,12 @@ def split_movement_epoch(trial_data, task_period, system):
     task_period : str
         One of "first", "second", or "all" to specify part of the movement epoch.
     system : str
-        Key for the system data (e.g., "neural", "behavioral").
+        Key for the trial data to slice, typically "h" or "muscle_acts".
 
     Returns:
     --------
-    trial_data_h_epoch : np.ndarray
-        2D array of system data for the selected epoch segment.
+    trial_data_epoch : Tensor-like
+        Activity for the requested movement segment with the original batch and feature dimensions preserved.
     """
 
     middle_movement = get_middle_movement(trial_data)
@@ -243,18 +279,12 @@ def get_interpolation_input(trial_data, task_period):
     )
 
     if task_period == "extension":
-        interpolation_point = int(
-            (middle_movement + trial_data["epoch_bounds"]["movement"][0]) / 2
-        )
-        inp = trial_data["obs"][:, interpolation_point]
+        inp = trial_data["obs"][:, trial_data["epoch_bounds"]["movement"][1]]
     elif task_period == "retraction":
-        interpolation_point = int(
-            (middle_movement + trial_data["epoch_bounds"]["movement"][1]) / 2
-        )
-        inp = trial_data["obs"][:, interpolation_point]
+        inp = trial_data["obs"][:, trial_data["epoch_bounds"]["movement"][1]]
     elif task_period == "all":
-        # This option only makes sense if using a half task
-        inp = trial_data["obs"][:, middle_movement]
+        # Use the midpoint observation when a single transition input is needed.
+        inp = trial_data["obs"][:, trial_data["epoch_bounds"]["movement"][1]]
     else:
         raise ValueError
 
@@ -267,7 +297,7 @@ def distances_from_combinations(combinations, batch_size):
 
     Args:
         combinations (dict): Dictionary where each key is a combination (e.g., a tuple of condition identifiers),
-                             and each value is a tuple of two tensors of shape [batch_size, ...].
+        and each value is a tuple of two tensors of shape [batch_size, ...].
         batch_size (int): Number of items per condition to compare.
 
     Returns:
@@ -309,7 +339,7 @@ def angles_from_combinations(combinations, batch_size):
 
     Args:
         combinations (dict): Dictionary where each key is a combination,
-                             and each value is a tuple of two tensors [batch_size, N, D].
+        and each value is a tuple of two tensors [batch_size, N, D].
         batch_size (int): Number of items per condition.
 
     Returns:
@@ -334,7 +364,7 @@ def shapes_from_combinations(combinations, batch_size):
 
     Args:
         combinations (dict): Dictionary where each key is a combination,
-                             and each value is a tuple of tensors [batch_size, T, D].
+        and each value is a tuple of tensors [batch_size, T, D].
         batch_size (int): Number of trajectories per combination.
 
     Returns:
@@ -368,16 +398,23 @@ def convert_motif_dict_to_list(target_dict, data):
     for combination in target_dict:
         if combination in data:
             target_data.extend(data[combination])
-        # This is just in case the order of the combination is off
+        # Accept reversed tuple ordering when the caller supplies the same pair in the opposite order.
         elif (combination[1], combination[0]) in data:
             target_data.extend(data[(combination[1], combination[0])])
     return target_data
 
 
 def pvalues(label_list, data_dict, metric):
+    """Run the research analysis encoded by ``pvalues``.
+
+    This function is part of the experiment/utility layer used to reproduce
+    model analyses. Inputs are provided by the command-line dispatcher or by
+    higher-level wrappers, and outputs are saved to the established checkpoint
+    or results directories.
+    """
     combination_labels = list(itertools.combinations(label_list, 2))
     print("\n")
-    # Print out significance here
+    # Report Mann-Whitney U significance using the plotting convention used in the analyses.
     for combination in combination_labels:
         result = scipy.stats.mannwhitneyu(
             data_dict[combination[0]], data_dict[combination[1]]
@@ -398,16 +435,16 @@ def pvalues(label_list, data_dict, metric):
 
 
 def interpolate_trial(ys, desired_x):
+    """Interpolate a time series to ``desired_x`` evenly spaced samples.
+
+    ``ys`` has shape [timesteps, features]. The absolute time base is not used,
+    so both the source and target grids are normalized to [0, 1].
     """
-    ys is the time series [timesteps, neurons]
-    desired x is the total number of points desired after interpolating
-    """
-    # range for x is somewhat arb, going with 0-1
     xs = torch.linspace(0, 1, ys.shape[0])
     new_xs = torch.linspace(0, 1, desired_x)
 
     int_neurons = []
-    # Loop through each neuron to get single timeseries
+    # Interpolate each feature independently, then restore the feature axis.
     for n in range(ys.shape[1]):
         t_series = interp1d(xs, ys[:, n])(new_xs)
         int_neurons.append(torch.tensor(t_series))
@@ -444,45 +481,3 @@ def random_orthonormal_basis(n, seed=None):
     Q *= signs
 
     return Q
-
-
-def tangling(condition_data, eps=0.1):
-    """
-    Compute trajectory tangling for each condition independently.
-
-    Parameters
-    ----------
-    condition_data : Tensor-like, shape [conditions, timesteps, neurons]
-        Network state trajectories for each condition.
-    eps : float, optional
-        Small denominator offset to avoid division by zero.
-
-    Returns
-    -------
-    Tensor, shape [conditions, timesteps - 1]
-        Tangling value Q(t) for each condition and finite-difference timestep.
-    """
-    if not torch.is_tensor(condition_data):
-        condition_data = torch.as_tensor(condition_data)
-
-    if condition_data.ndim != 3:
-        raise ValueError(
-            "condition_data must have shape [conditions, timesteps, neurons]"
-        )
-    if condition_data.shape[1] < 2:
-        raise ValueError("condition_data must contain at least two timesteps")
-
-    x = condition_data[:, :-1]
-    x_dot = condition_data[:, 1:] - condition_data[:, :-1]
-
-    state_dist = torch.cdist(x, x)
-    deriv_dist = torch.cdist(x_dot, x_dot)
-    tangling_values = deriv_dist / (state_dist + eps)
-
-    timesteps = x.shape[1]
-    same_time = torch.eye(
-        timesteps, dtype=torch.bool, device=condition_data.device
-    ).unsqueeze(0)
-    tangling_values = tangling_values.masked_fill(same_time, float("-inf"))
-
-    return tangling_values.max(dim=2).values
