@@ -43,10 +43,10 @@ plt.rcParams.update({"font.size": 18})  # Sets default font size for all text
 def _default_analysis_options(batch_size=32, reach_step=1, delay_cond=0, speed_cond=1):
     """Support manifold geometry analyses for neural and muscle activity.
 
-        This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
-        pipeline. It standardizes activity collection, reshaping, random controls,
-        pair construction, or plotting so comparisons use the same task definitions
-        and output conventions across figures.
+    This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
+    pipeline. It standardizes activity collection, reshaping, random controls,
+    pair construction, or plotting so comparisons use the same task definitions
+    and output conventions across figures.
     """
     return {
         "batch_size": batch_size,
@@ -60,10 +60,10 @@ def _default_analysis_options(batch_size=32, reach_step=1, delay_cond=0, speed_c
 def _system_mode(system):
     """Support manifold geometry analyses for neural and muscle activity.
 
-        This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
-        pipeline. It standardizes activity collection, reshaping, random controls,
-        pair construction, or plotting so comparisons use the same task definitions
-        and output conventions across figures.
+    This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
+    pipeline. It standardizes activity collection, reshaping, random controls,
+    pair construction, or plotting so comparisons use the same task definitions
+    and output conventions across figures.
     """
     if system == "neural":
         return "h", None
@@ -75,10 +75,10 @@ def _system_mode(system):
 def _num_components(mode, num_comps, analysis):
     """Support manifold geometry analyses for neural and muscle activity.
 
-        This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
-        pipeline. It standardizes activity collection, reshaping, random controls,
-        pair construction, or plotting so comparisons use the same task definitions
-        and output conventions across figures.
+    This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
+    pipeline. It standardizes activity collection, reshaping, random controls,
+    pair construction, or plotting so comparisons use the same task definitions
+    and output conventions across figures.
     """
     if num_comps is not None:
         return num_comps
@@ -92,10 +92,10 @@ def _num_components(mode, num_comps, analysis):
 def _flatten_time_series(data):
     """Support manifold geometry analyses for neural and muscle activity.
 
-        This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
-        pipeline. It standardizes activity collection, reshaping, random controls,
-        pair construction, or plotting so comparisons use the same task definitions
-        and output conventions across figures.
+    This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
+    pipeline. It standardizes activity collection, reshaping, random controls,
+    pair construction, or plotting so comparisons use the same task definitions
+    and output conventions across figures.
     """
     return data.reshape((-1, data.shape[-1])).numpy()
 
@@ -103,10 +103,10 @@ def _flatten_time_series(data):
 def _fit_pca_components(data, num_comps):
     """Support manifold geometry analyses for neural and muscle activity.
 
-        This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
-        pipeline. It standardizes activity collection, reshaping, random controls,
-        pair construction, or plotting so comparisons use the same task definitions
-        and output conventions across figures.
+    This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
+    pipeline. It standardizes activity collection, reshaping, random controls,
+    pair construction, or plotting so comparisons use the same task definitions
+    and output conventions across figures.
     """
     pca = PCA()
     pca.fit(data)
@@ -117,10 +117,10 @@ def _fit_pca_components(data, num_comps):
 def _random_bases(num_bases, baseline_dim, num_comps):
     """Support manifold geometry analyses for neural and muscle activity.
 
-        This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
-        pipeline. It standardizes activity collection, reshaping, random controls,
-        pair construction, or plotting so comparisons use the same task definitions
-        and output conventions across figures.
+    This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
+    pipeline. It standardizes activity collection, reshaping, random controls,
+    pair construction, or plotting so comparisons use the same task definitions
+    and output conventions across figures.
     """
     random_matrices = np.random.randn(num_bases, baseline_dim, num_comps)
     random_bases = np.empty(shape=(num_bases, num_comps, baseline_dim))
@@ -133,10 +133,10 @@ def _random_bases(num_bases, baseline_dim, num_comps):
 def _principal_angles(basis1, basis2):
     """Support manifold geometry analyses for neural and muscle activity.
 
-        This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
-        pipeline. It standardizes activity collection, reshaping, random controls,
-        pair construction, or plotting so comparisons use the same task definitions
-        and output conventions across figures.
+    This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
+    pipeline. It standardizes activity collection, reshaping, random controls,
+    pair construction, or plotting so comparisons use the same task definitions
+    and output conventions across figures.
     """
     inner_prod_mat = basis1 @ basis2.T
     _, s, _ = np.linalg.svd(inner_prod_mat)
@@ -146,10 +146,10 @@ def _principal_angles(basis1, basis2):
 def _vaf_ratio(data, within_components, across_components):
     """Support manifold geometry analyses for neural and muscle activity.
 
-        This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
-        pipeline. It standardizes activity collection, reshaping, random controls,
-        pair construction, or plotting so comparisons use the same task definitions
-        and output conventions across figures.
+    This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
+    pipeline. It standardizes activity collection, reshaping, random controls,
+    pair construction, or plotting so comparisons use the same task definitions
+    and output conventions across figures.
     """
     total_variance = data.var(axis=0).sum()
     across_vaf = (across_components @ data.T).T.var(axis=0).sum() / total_variance
@@ -160,10 +160,10 @@ def _vaf_ratio(data, within_components, across_components):
 def _random_vaf_percentile(data, random_bases, percentile):
     """Support manifold geometry analyses for neural and muscle activity.
 
-        This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
-        pipeline. It standardizes activity collection, reshaping, random controls,
-        pair construction, or plotting so comparisons use the same task definitions
-        and output conventions across figures.
+    This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
+    pipeline. It standardizes activity collection, reshaping, random controls,
+    pair construction, or plotting so comparisons use the same task definitions
+    and output conventions across figures.
     """
     total_variance = data.var(axis=0).sum()
     across_task_vaf = (random_bases @ data.T).var(axis=2).sum(axis=1) / total_variance
@@ -173,10 +173,10 @@ def _random_vaf_percentile(data, random_bases, percentile):
 def _movement_data(test, options, mode):
     """Support manifold geometry analyses for neural and muscle activity.
 
-        This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
-        pipeline. It standardizes activity collection, reshaping, random controls,
-        pair construction, or plotting so comparisons use the same task definitions
-        and output conventions across figures.
+    This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
+    pipeline. It standardizes activity collection, reshaping, random controls,
+    pair construction, or plotting so comparisons use the same task definitions
+    and output conventions across figures.
     """
     trial_data_mode = {}
     for env in env_dict:
@@ -189,10 +189,10 @@ def _movement_data(test, options, mode):
 def _task_combinations(test, options, mode):
     """Support manifold geometry analyses for neural and muscle activity.
 
-        This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
-        pipeline. It standardizes activity collection, reshaping, random controls,
-        pair construction, or plotting so comparisons use the same task definitions
-        and output conventions across figures.
+    This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
+    pipeline. It standardizes activity collection, reshaping, random controls,
+    pair construction, or plotting so comparisons use the same task definitions
+    and output conventions across figures.
     """
     trial_data_mode = _movement_data(test, options, mode)
     extension_combination_labels = list(itertools.combinations(extension_dict, 2))
@@ -204,10 +204,10 @@ def _task_combinations(test, options, mode):
 def _epoch_combinations(test, options, mode):
     """Support manifold geometry analyses for neural and muscle activity.
 
-        This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
-        pipeline. It standardizes activity collection, reshaping, random controls,
-        pair construction, or plotting so comparisons use the same task definitions
-        and output conventions across figures.
+    This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
+    pipeline. It standardizes activity collection, reshaping, random controls,
+    pair construction, or plotting so comparisons use the same task definitions
+    and output conventions across figures.
     """
     combinations = []
     for env in env_dict:
@@ -226,10 +226,10 @@ def _epoch_combinations(test, options, mode):
 def _condition_combinations(test, options, mode):
     """Support manifold geometry analyses for neural and muscle activity.
 
-        This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
-        pipeline. It standardizes activity collection, reshaping, random controls,
-        pair construction, or plotting so comparisons use the same task definitions
-        and output conventions across figures.
+    This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
+    pipeline. It standardizes activity collection, reshaping, random controls,
+    pair construction, or plotting so comparisons use the same task definitions
+    and output conventions across figures.
     """
     combinations = []
     combination_labels = list(itertools.combinations([0, 1, 2, 3], 2))
@@ -247,10 +247,10 @@ def _condition_combinations(test, options, mode):
 def _comparison_combinations(test, comparison, mode):
     """Support manifold geometry analyses for neural and muscle activity.
 
-        This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
-        pipeline. It standardizes activity collection, reshaping, random controls,
-        pair construction, or plotting so comparisons use the same task definitions
-        and output conventions across figures.
+    This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
+    pipeline. It standardizes activity collection, reshaping, random controls,
+    pair construction, or plotting so comparisons use the same task definitions
+    and output conventions across figures.
     """
     options = _default_analysis_options()
 
@@ -438,10 +438,10 @@ def plot_principal_angles(
 ):
     """Support manifold geometry analyses for neural and muscle activity.
 
-        This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
-        pipeline. It standardizes activity collection, reshaping, random controls,
-        pair construction, or plotting so comparisons use the same task definitions
-        and output conventions across figures.
+    This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
+    pipeline. It standardizes activity collection, reshaping, random controls,
+    pair construction, or plotting so comparisons use the same task definitions
+    and output conventions across figures.
     """
     # Take mean of each angle in control
     mean_control = np.percentile(control_array, 0.1, axis=0, keepdims=False)
@@ -490,10 +490,10 @@ def plot_vaf_ratio(
 ):
     """Support manifold geometry analyses for neural and muscle activity.
 
-        This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
-        pipeline. It standardizes activity collection, reshaping, random controls,
-        pair construction, or plotting so comparisons use the same task definitions
-        and output conventions across figures.
+    This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
+    pipeline. It standardizes activity collection, reshaping, random controls,
+    pair construction, or plotting so comparisons use the same task definitions
+    and output conventions across figures.
     """
     bins = tuple(np.linspace(0, 1, 25))
     weights_data = np.ones_like(vaf_ratio_list) / len(vaf_ratio_list)
@@ -519,10 +519,10 @@ def plot_vaf_ratio(
 def _cca(task1, task2, system):
     """Support manifold geometry analyses for neural and muscle activity.
 
-        This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
-        pipeline. It standardizes activity collection, reshaping, random controls,
-        pair construction, or plotting so comparisons use the same task definitions
-        and output conventions across figures.
+    This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
+    pipeline. It standardizes activity collection, reshaping, random controls,
+    pair construction, or plotting so comparisons use the same task definitions
+    and output conventions across figures.
     """
     if system == "h":
         n_components = 10
@@ -547,10 +547,10 @@ def _cca(task1, task2, system):
 def task_ccs(model_name, system):
     """Support manifold geometry analyses for neural and muscle activity.
 
-        This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
-        pipeline. It standardizes activity collection, reshaping, random controls,
-        pair construction, or plotting so comparisons use the same task definitions
-        and output conventions across figures.
+    This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
+    pipeline. It standardizes activity collection, reshaping, random controls,
+    pair construction, or plotting so comparisons use the same task definitions
+    and output conventions across figures.
     """
     model_path = f"checkpoints/{model_name}"
     test = Test(model_path, model_name)
@@ -593,10 +593,10 @@ def task_ccs(model_name, system):
 def network_muscle_mode_similarity(model_name):
     """Support manifold geometry analyses for neural and muscle activity.
 
-        This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
-        pipeline. It standardizes activity collection, reshaping, random controls,
-        pair construction, or plotting so comparisons use the same task definitions
-        and output conventions across figures.
+    This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
+    pipeline. It standardizes activity collection, reshaping, random controls,
+    pair construction, or plotting so comparisons use the same task definitions
+    and output conventions across figures.
     """
     model_path = f"checkpoints/{model_name}"
     test = Test(model_path, model_name)
@@ -725,10 +725,10 @@ def create_metric_scatter(
 def _plot_metric_bar(combinations, metric, exp_path, metric_name, combination_colors):
     """Support manifold geometry analyses for neural and muscle activity.
 
-        This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
-        pipeline. It standardizes activity collection, reshaping, random controls,
-        pair construction, or plotting so comparisons use the same task definitions
-        and output conventions across figures.
+    This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
+    pipeline. It standardizes activity collection, reshaping, random controls,
+    pair construction, or plotting so comparisons use the same task definitions
+    and output conventions across figures.
     """
     _, ax = standard_2d_ax()
 
@@ -769,7 +769,9 @@ def _plot_metric_bar(combinations, metric, exp_path, metric_name, combination_co
     pvalues(combination_list, combination_data, metric_name)
 
 
-def _gather_env_pairs_from_trial(model_name, system, options, combination_type="all"):
+def _gather_env_pairs_from_trial(
+    model_name, system, options, combination_type="all", remove_transients=False
+):
     """Collect movement activity and pairwise task combinations for one model.
 
     Retraction tasks are split into first-half and second-half movement segments
@@ -784,13 +786,18 @@ def _gather_env_pairs_from_trial(model_name, system, options, combination_type="
     for env in env_dict:
         trial_data = test.trial(options, env_dict[env])
         mov_beg, mov_end = mov_bounds(trial_data)
+        offset = 15 if remove_transients else 0
 
         if env in retraction_dict:
             halfway = int((mov_beg + mov_end) / 2)
-            all_trial_data[env + "1"] = trial_data[system][:, mov_beg + 15 : halfway]
-            all_trial_data[env + "2"] = trial_data[system][:, halfway + 15 : mov_end]
+            all_trial_data[env + "1"] = trial_data[system][
+                :, mov_beg + offset : halfway
+            ]
+            all_trial_data[env + "2"] = trial_data[system][
+                :, halfway + offset : mov_end
+            ]
         else:
-            all_trial_data[env] = trial_data[system][:, mov_beg + 15 : mov_end]
+            all_trial_data[env] = trial_data[system][:, mov_beg + offset : mov_end]
 
     # Project hidden-state trajectories into one shared 12-PC space before computing metrics.
     if system == "h":
@@ -830,10 +837,10 @@ def _gather_env_pairs_from_trial(model_name, system, options, combination_type="
 def gather_all_traj_metrics(model_name, system, combination_type="all"):
     """Support manifold geometry analyses for neural and muscle activity.
 
-        This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
-        pipeline. It standardizes activity collection, reshaping, random controls,
-        pair construction, or plotting so comparisons use the same task definitions
-        and output conventions across figures.
+    This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
+    pipeline. It standardizes activity collection, reshaping, random controls,
+    pair construction, or plotting so comparisons use the same task definitions
+    and output conventions across figures.
     """
     if system != "h" and system != "muscle_acts":
         raise ValueError
@@ -877,10 +884,10 @@ def gather_all_traj_metrics(model_name, system, combination_type="all"):
 def trajectory_metric_bar_plot(model_name, system):
     """Support manifold geometry analyses for neural and muscle activity.
 
-        This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
-        pipeline. It standardizes activity collection, reshaping, random controls,
-        pair construction, or plotting so comparisons use the same task definitions
-        and output conventions across figures.
+    This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
+    pipeline. It standardizes activity collection, reshaping, random controls,
+    pair construction, or plotting so comparisons use the same task definitions
+    and output conventions across figures.
     """
 
     exp_path = f"results/{model_name}/compositionality/alignment"
@@ -903,10 +910,10 @@ def trajectory_metric_bar_plot(model_name, system):
 def plot_metric_scatter(model_name, system):
     """Support manifold geometry analyses for neural and muscle activity.
 
-        This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
-        pipeline. It standardizes activity collection, reshaping, random controls,
-        pair construction, or plotting so comparisons use the same task definitions
-        and output conventions across figures.
+    This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
+    pipeline. It standardizes activity collection, reshaping, random controls,
+    pair construction, or plotting so comparisons use the same task definitions
+    and output conventions across figures.
     """
     exp_path = f"results/{model_name}/compositionality/alignment"
 
@@ -931,10 +938,10 @@ def plot_metric_scatter(model_name, system):
 def _get_vaf_combination(combination_labels, data, mode, hid_size, comp_range):
     """Support manifold geometry analyses for neural and muscle activity.
 
-        This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
-        pipeline. It standardizes activity collection, reshaping, random controls,
-        pair construction, or plotting so comparisons use the same task definitions
-        and output conventions across figures.
+    This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
+    pipeline. It standardizes activity collection, reshaping, random controls,
+    pair construction, or plotting so comparisons use the same task definitions
+    and output conventions across figures.
     """
     # Initialize the full pc dict
     all_vaf_list_means = []
@@ -975,10 +982,10 @@ def _compute_subset_vaf_curves(
 ):
     """Support manifold geometry analyses for neural and muscle activity.
 
-        This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
-        pipeline. It standardizes activity collection, reshaping, random controls,
-        pair construction, or plotting so comparisons use the same task definitions
-        and output conventions across figures.
+    This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
+    pipeline. It standardizes activity collection, reshaping, random controls,
+    pair construction, or plotting so comparisons use the same task definitions
+    and output conventions across figures.
     """
     subset_means = {}
     subset_stds = {}
@@ -1006,10 +1013,10 @@ def _plot_vaf_curves(
 ):
     """Support manifold geometry analyses for neural and muscle activity.
 
-        This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
-        pipeline. It standardizes activity collection, reshaping, random controls,
-        pair construction, or plotting so comparisons use the same task definitions
-        and output conventions across figures.
+    This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
+    pipeline. It standardizes activity collection, reshaping, random controls,
+    pair construction, or plotting so comparisons use the same task definitions
+    and output conventions across figures.
     """
     _, ax = standard_2d_ax()
     x = np.arange(1, comp_range)
@@ -1045,10 +1052,10 @@ def _plot_vaf_curves(
 def task_vaf_ratio(model_name):
     """Support manifold geometry analyses for neural and muscle activity.
 
-        This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
-        pipeline. It standardizes activity collection, reshaping, random controls,
-        pair construction, or plotting so comparisons use the same task definitions
-        and output conventions across figures.
+    This helper is part of the principal-angle, VAF, CCA, or trajectory-metric
+    pipeline. It standardizes activity collection, reshaping, random controls,
+    pair construction, or plotting so comparisons use the same task definitions
+    and output conventions across figures.
     """
     exp_path = f"results/{model_name}/compositionality/task_vaf_ratio"
 
