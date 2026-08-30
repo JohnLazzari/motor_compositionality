@@ -155,9 +155,6 @@ class MultitaskTrainer:
             "device": device,
         }
 
-        if transfer:
-            mrnn_params["add_new_rule_inputs"] = True
-
         if self.network == "rnn":
             policy = RNNPolicy(**mrnn_params)
         elif self.network == "gru":
@@ -507,17 +504,10 @@ class MultitaskTrainer:
         output readout fixed.
         """
         mrnn = policy.mrnn
-        if "input_new_rules" not in mrnn.inp_dict:
-            raise ValueError(
-                "transfer=True requires a policy with an input_new_rules region"
-            )
-        if not hasattr(mrnn, "W_inp"):
-            raise ValueError("transfer=True requires finalized input connectivity")
-
         for _, param in policy.named_parameters():
             param.requires_grad = False
 
-        new_rule_units = mrnn.inp_dict["input_new_rules"].num_units
+        new_rule_units = 10
         transfer_mask = torch.zeros_like(mrnn.W_inp)
         transfer_mask[:, :new_rule_units] = 1
         mrnn.W_inp.requires_grad = True

@@ -22,7 +22,6 @@ class RNNPolicy(nn.Module):
         batch_first=True,
         device="cpu",
         output_activation="sigmoid",
-        add_new_rule_inputs=False,
     ):
         super().__init__()
 
@@ -64,25 +63,6 @@ class RNNPolicy(nn.Module):
         # Add connections
         self.mrnn.add_recurrent_connection("region", "region", sparsity=sparsity)
         self.mrnn.add_input_connection("input", "region")
-
-        """
-            Will replace original input region. This allows to load all other parameters but make new inputs
-            This can probably be done much easier by simply adding an input region with 2 inputs
-        """
-        if add_new_rule_inputs:
-            self.mrnn.add_input_region("input_new_rules", 10)
-            self.mrnn.add_input_connection("input_new_rules", "region")
-
-            self.mrnn.add_input_region("condition", inp_size - 10)
-            self.mrnn.add_input_connection("condition", "region")
-
-            self.mrnn.inp_dict["condition"].connections["region"]["parameter"].data = (
-                self.mrnn.inp_dict["input"]
-                .connections["region"]["parameter"]
-                .data[:, 10:]
-            )
-
-            del self.mrnn.inp_dict["input"]
 
         # Finalize connectivity
         self.mrnn.finalize_connectivity()
