@@ -31,11 +31,11 @@ import tqdm as tqdm
 def train_rnn256_softplus_reach():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(single_env=True, inp_size=18)
     env_dict = {
@@ -50,11 +50,11 @@ def train_rnn256_softplus_reach():
 def train_rnn256_softplus_clkcurvedreach():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(single_env=True, inp_size=18)
     env_dict = {
@@ -69,11 +69,11 @@ def train_rnn256_softplus_clkcurvedreach():
 def train_rnn256_softplus_cclkcurvedreach():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(single_env=True, inp_size=18)
     env_dict = {
@@ -88,11 +88,11 @@ def train_rnn256_softplus_cclkcurvedreach():
 def train_rnn256_softplus_sinusoid():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(single_env=True, inp_size=18)
     env_dict = {
@@ -107,11 +107,11 @@ def train_rnn256_softplus_sinusoid():
 def train_rnn256_softplus_invsinusoid():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(single_env=True, inp_size=18)
     env_dict = {
@@ -126,11 +126,11 @@ def train_rnn256_softplus_invsinusoid():
 def train_rnn256_softplus_reachback():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(single_env=True, inp_size=18)
     env_dict = {
@@ -145,11 +145,11 @@ def train_rnn256_softplus_reachback():
 def train_rnn256_softplus_clkcycle():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(single_env=True, inp_size=18)
     env_dict = {
@@ -164,11 +164,11 @@ def train_rnn256_softplus_clkcycle():
 def train_rnn256_softplus_cclkcycle():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(single_env=True, inp_size=18)
     env_dict = {
@@ -183,11 +183,11 @@ def train_rnn256_softplus_cclkcycle():
 def train_rnn256_softplus_figure8():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(single_env=True, inp_size=18)
     env_dict = {
@@ -202,11 +202,11 @@ def train_rnn256_softplus_figure8():
 def train_rnn256_softplus_invfigure8():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(single_env=True, inp_size=18)
     env_dict = {
@@ -221,11 +221,11 @@ def train_rnn256_softplus_invfigure8():
 def train_rnn256_softplus_reach_nofeedback():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(zero_feedback=True, single_env=True, inp_size=4)
     env_dict = {
@@ -240,11 +240,11 @@ def train_rnn256_softplus_reach_nofeedback():
 def train_rnn256_softplus_clkcurvedreach_nofeedback():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(zero_feedback=True, single_env=True, inp_size=4)
     env_dict = {
@@ -259,11 +259,11 @@ def train_rnn256_softplus_clkcurvedreach_nofeedback():
 def train_rnn256_softplus_cclkcurvedreach_nofeedback():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(zero_feedback=True, single_env=True, inp_size=4)
     env_dict = {
@@ -278,11 +278,11 @@ def train_rnn256_softplus_cclkcurvedreach_nofeedback():
 def train_rnn256_softplus_sinusoid_nofeedback():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(zero_feedback=True, single_env=True, inp_size=4)
     env_dict = {
@@ -297,11 +297,11 @@ def train_rnn256_softplus_sinusoid_nofeedback():
 def train_rnn256_softplus_invsinusoid_nofeedback():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(zero_feedback=True, single_env=True, inp_size=4)
     env_dict = {
@@ -316,11 +316,11 @@ def train_rnn256_softplus_invsinusoid_nofeedback():
 def train_rnn256_softplus_reachback_nofeedback():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(zero_feedback=True, single_env=True, inp_size=4)
     env_dict = {
@@ -335,11 +335,11 @@ def train_rnn256_softplus_reachback_nofeedback():
 def train_rnn256_softplus_clkcycle_nofeedback():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(zero_feedback=True, single_env=True, inp_size=4)
     env_dict = {
@@ -354,11 +354,11 @@ def train_rnn256_softplus_clkcycle_nofeedback():
 def train_rnn256_softplus_cclkcycle_nofeedback():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(zero_feedback=True, single_env=True, inp_size=4)
     env_dict = {
@@ -373,11 +373,11 @@ def train_rnn256_softplus_cclkcycle_nofeedback():
 def train_rnn256_softplus_figure8_nofeedback():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(zero_feedback=True, single_env=True, inp_size=4)
     env_dict = {
@@ -392,11 +392,11 @@ def train_rnn256_softplus_figure8_nofeedback():
 def train_rnn256_softplus_invfigure8_nofeedback():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(zero_feedback=True, single_env=True, inp_size=4)
     env_dict = {
@@ -411,10 +411,10 @@ def train_rnn256_softplus_invfigure8_nofeedback():
 def run_train_subsets_all_base_model():
     """Run one predefined subset-training or transfer-training experiment.
 
-        The function name identifies the subset family. Base-model helpers train on
-        the listed task set from scratch, while ``*_held_out_*`` helpers load that
-        base checkpoint and train new rule inputs for the fixed held-out CClk tasks.
-        Paths and filenames are kept explicit for reproducibility.
+    The function name identifies the subset family. Base-model helpers train on
+    the listed task set from scratch, while ``*_held_out_*`` helpers load that
+    base checkpoint and train new rule inputs for the fixed held-out CClk tasks.
+    Paths and filenames are kept explicit for reproducibility.
     """
     mult_train = MultitaskTrainer()
     # Keep the original input size; transfer runs add new rule inputs when loading.
@@ -439,10 +439,10 @@ def run_train_subsets_all_base_model():
 def run_train_subsets_nocr_base_model():
     """Run one predefined subset-training or transfer-training experiment.
 
-        The function name identifies the subset family. Base-model helpers train on
-        the listed task set from scratch, while ``*_held_out_*`` helpers load that
-        base checkpoint and train new rule inputs for the fixed held-out CClk tasks.
-        Paths and filenames are kept explicit for reproducibility.
+    The function name identifies the subset family. Base-model helpers train on
+    the listed task set from scratch, while ``*_held_out_*`` helpers load that
+    base checkpoint and train new rule inputs for the fixed held-out CClk tasks.
+    Paths and filenames are kept explicit for reproducibility.
     """
     mult_train = MultitaskTrainer()
     env_dict = {
@@ -464,10 +464,10 @@ def run_train_subsets_nocr_base_model():
 def run_train_subsets_nosin_base_model():
     """Run one predefined subset-training or transfer-training experiment.
 
-        The function name identifies the subset family. Base-model helpers train on
-        the listed task set from scratch, while ``*_held_out_*`` helpers load that
-        base checkpoint and train new rule inputs for the fixed held-out CClk tasks.
-        Paths and filenames are kept explicit for reproducibility.
+    The function name identifies the subset family. Base-model helpers train on
+    the listed task set from scratch, while ``*_held_out_*`` helpers load that
+    base checkpoint and train new rule inputs for the fixed held-out CClk tasks.
+    Paths and filenames are kept explicit for reproducibility.
     """
     # Keep the original input size; transfer runs add new rule inputs when loading.
     mult_train = MultitaskTrainer()
@@ -488,10 +488,10 @@ def run_train_subsets_nosin_base_model():
 def run_train_subsets_reach_base_model():
     """Run one predefined subset-training or transfer-training experiment.
 
-        The function name identifies the subset family. Base-model helpers train on
-        the listed task set from scratch, while ``*_held_out_*`` helpers load that
-        base checkpoint and train new rule inputs for the fixed held-out CClk tasks.
-        Paths and filenames are kept explicit for reproducibility.
+    The function name identifies the subset family. Base-model helpers train on
+    the listed task set from scratch, while ``*_held_out_*`` helpers load that
+    base checkpoint and train new rule inputs for the fixed held-out CClk tasks.
+    Paths and filenames are kept explicit for reproducibility.
     """
     # Keep the original input size; transfer runs add new rule inputs when loading.
     mult_train = MultitaskTrainer()
@@ -507,10 +507,10 @@ def run_train_subsets_reach_base_model():
 def run_train_subsets_cr_base_model():
     """Run one predefined subset-training or transfer-training experiment.
 
-        The function name identifies the subset family. Base-model helpers train on
-        the listed task set from scratch, while ``*_held_out_*`` helpers load that
-        base checkpoint and train new rule inputs for the fixed held-out CClk tasks.
-        Paths and filenames are kept explicit for reproducibility.
+    The function name identifies the subset family. Base-model helpers train on
+    the listed task set from scratch, while ``*_held_out_*`` helpers load that
+    base checkpoint and train new rule inputs for the fixed held-out CClk tasks.
+    Paths and filenames are kept explicit for reproducibility.
     """
     # Keep the original input size; transfer runs add new rule inputs when loading.
     mult_train = MultitaskTrainer()
@@ -529,10 +529,10 @@ def run_train_subsets_cr_base_model():
 def run_train_subsets_sin_base_model():
     """Run one predefined subset-training or transfer-training experiment.
 
-        The function name identifies the subset family. Base-model helpers train on
-        the listed task set from scratch, while ``*_held_out_*`` helpers load that
-        base checkpoint and train new rule inputs for the fixed held-out CClk tasks.
-        Paths and filenames are kept explicit for reproducibility.
+    The function name identifies the subset family. Base-model helpers train on
+    the listed task set from scratch, while ``*_held_out_*`` helpers load that
+    base checkpoint and train new rule inputs for the fixed held-out CClk tasks.
+    Paths and filenames are kept explicit for reproducibility.
     """
     # Keep the original input size; transfer runs add new rule inputs when loading.
     mult_train = MultitaskTrainer()
@@ -553,10 +553,10 @@ def run_train_subsets_sin_base_model():
 def run_train_subsets_held_out_base_model():
     """Run one predefined subset-training or transfer-training experiment.
 
-        The function name identifies the subset family. Base-model helpers train on
-        the listed task set from scratch, while ``*_held_out_*`` helpers load that
-        base checkpoint and train new rule inputs for the fixed held-out CClk tasks.
-        Paths and filenames are kept explicit for reproducibility.
+    The function name identifies the subset family. Base-model helpers train on
+    the listed task set from scratch, while ``*_held_out_*`` helpers load that
+    base checkpoint and train new rule inputs for the fixed held-out CClk tasks.
+    Paths and filenames are kept explicit for reproducibility.
     """
     mult_train = MultitaskTrainer()
 
@@ -586,10 +586,10 @@ def run_train_subsets_held_out_base_model():
 def run_train_subsets_nocr_held_out_base_model():
     """Run one predefined subset-training or transfer-training experiment.
 
-        The function name identifies the subset family. Base-model helpers train on
-        the listed task set from scratch, while ``*_held_out_*`` helpers load that
-        base checkpoint and train new rule inputs for the fixed held-out CClk tasks.
-        Paths and filenames are kept explicit for reproducibility.
+    The function name identifies the subset family. Base-model helpers train on
+    the listed task set from scratch, while ``*_held_out_*`` helpers load that
+    base checkpoint and train new rule inputs for the fixed held-out CClk tasks.
+    Paths and filenames are kept explicit for reproducibility.
     """
     mult_train = MultitaskTrainer()
 
@@ -619,10 +619,10 @@ def run_train_subsets_nocr_held_out_base_model():
 def run_train_subsets_nosin_held_out_base_model():
     """Run one predefined subset-training or transfer-training experiment.
 
-        The function name identifies the subset family. Base-model helpers train on
-        the listed task set from scratch, while ``*_held_out_*`` helpers load that
-        base checkpoint and train new rule inputs for the fixed held-out CClk tasks.
-        Paths and filenames are kept explicit for reproducibility.
+    The function name identifies the subset family. Base-model helpers train on
+    the listed task set from scratch, while ``*_held_out_*`` helpers load that
+    base checkpoint and train new rule inputs for the fixed held-out CClk tasks.
+    Paths and filenames are kept explicit for reproducibility.
     """
     mult_train = MultitaskTrainer()
 
@@ -652,10 +652,10 @@ def run_train_subsets_nosin_held_out_base_model():
 def run_train_subsets_reach_held_out_base_model():
     """Run one predefined subset-training or transfer-training experiment.
 
-        The function name identifies the subset family. Base-model helpers train on
-        the listed task set from scratch, while ``*_held_out_*`` helpers load that
-        base checkpoint and train new rule inputs for the fixed held-out CClk tasks.
-        Paths and filenames are kept explicit for reproducibility.
+    The function name identifies the subset family. Base-model helpers train on
+    the listed task set from scratch, while ``*_held_out_*`` helpers load that
+    base checkpoint and train new rule inputs for the fixed held-out CClk tasks.
+    Paths and filenames are kept explicit for reproducibility.
     """
     mult_train = MultitaskTrainer()
 
@@ -685,10 +685,10 @@ def run_train_subsets_reach_held_out_base_model():
 def run_train_subsets_cr_held_out_base_model():
     """Run one predefined subset-training or transfer-training experiment.
 
-        The function name identifies the subset family. Base-model helpers train on
-        the listed task set from scratch, while ``*_held_out_*`` helpers load that
-        base checkpoint and train new rule inputs for the fixed held-out CClk tasks.
-        Paths and filenames are kept explicit for reproducibility.
+    The function name identifies the subset family. Base-model helpers train on
+    the listed task set from scratch, while ``*_held_out_*`` helpers load that
+    base checkpoint and train new rule inputs for the fixed held-out CClk tasks.
+    Paths and filenames are kept explicit for reproducibility.
     """
     mult_train = MultitaskTrainer()
 
@@ -718,10 +718,10 @@ def run_train_subsets_cr_held_out_base_model():
 def run_train_subsets_sin_held_out_base_model():
     """Run one predefined subset-training or transfer-training experiment.
 
-        The function name identifies the subset family. Base-model helpers train on
-        the listed task set from scratch, while ``*_held_out_*`` helpers load that
-        base checkpoint and train new rule inputs for the fixed held-out CClk tasks.
-        Paths and filenames are kept explicit for reproducibility.
+    The function name identifies the subset family. Base-model helpers train on
+    the listed task set from scratch, while ``*_held_out_*`` helpers load that
+    base checkpoint and train new rule inputs for the fixed held-out CClk tasks.
+    Paths and filenames are kept explicit for reproducibility.
     """
     mult_train = MultitaskTrainer()
 
@@ -751,11 +751,11 @@ def run_train_subsets_sin_held_out_base_model():
 def train_rnn128_softplus():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(hid_size=128)
     model_path = "checkpoints/rnn128_softplus"
@@ -767,11 +767,11 @@ def train_rnn128_softplus():
 def train_rnn256_softplus():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer()
     model_path = "checkpoints/rnn256_softplus"
@@ -783,11 +783,11 @@ def train_rnn256_softplus():
 def train_rnn256_softplus_reservoir():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(resevoir=True, spectral_radius=1.3)
     env_dict = {
@@ -806,11 +806,11 @@ def train_rnn256_softplus_reservoir():
 def train_rnn256_softplus_reservoir_nofeedback():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(
         resevoir=True,
@@ -834,11 +834,11 @@ def train_rnn256_softplus_reservoir_nofeedback():
 def train_rnn256_softplus_nofeedback():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(zero_feedback=True, inp_size=14)
     model_path = "checkpoints/rnn256_softplus_nofeedback"
@@ -850,11 +850,11 @@ def train_rnn256_softplus_nofeedback():
 def train_rnn256_softplus_noreg():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(
         l1_rate=0, l1_weight=0, l1_muscle_act=0, simple_dynamics_weight=0
@@ -868,11 +868,11 @@ def train_rnn256_softplus_noreg():
 def train_rnn512_softplus():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(hid_size=512)
     model_path = "checkpoints/rnn512_softplus"
@@ -884,11 +884,11 @@ def train_rnn512_softplus():
 def train_rnn128_relu():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(hid_size=128, activation_name="relu")
     model_path = "checkpoints/rnn128_relu"
@@ -900,11 +900,11 @@ def train_rnn128_relu():
 def train_rnn256_relu():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(activation_name="relu")
     model_path = "checkpoints/rnn256_relu"
@@ -916,11 +916,11 @@ def train_rnn256_relu():
 def train_rnn512_relu():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(hid_size=512, activation_name="relu")
     model_path = "checkpoints/rnn512_relu"
@@ -932,11 +932,11 @@ def train_rnn512_relu():
 def train_rnn128_tanh():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(hid_size=128, activation_name="tanh")
     model_path = "checkpoints/rnn128_tanh"
@@ -948,11 +948,11 @@ def train_rnn128_tanh():
 def train_rnn256_tanh():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(activation_name="tanh")
     model_path = "checkpoints/rnn256_tanh"
@@ -964,11 +964,11 @@ def train_rnn256_tanh():
 def train_rnn256_tanh_noreg():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(
         activation_name="tanh",
@@ -986,11 +986,11 @@ def train_rnn256_tanh_noreg():
 def train_rnn512_tanh():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(hid_size=512, activation_name="tanh")
     model_path = "checkpoints/rnn512_tanh"
@@ -1002,11 +1002,11 @@ def train_rnn512_tanh():
 def train_gru128():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(network="gru", hid_size=128)
     model_path = "checkpoints/gru128"
@@ -1018,11 +1018,11 @@ def train_gru128():
 def train_gru512():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(network="gru", hid_size=512)
     model_path = "checkpoints/gru512"
@@ -1034,11 +1034,11 @@ def train_gru512():
 def train_gru256():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(network="gru")
     model_path = "checkpoints/gru256"
@@ -1050,11 +1050,11 @@ def train_gru256():
 def train_rnn256_softplus_muscle_act_feedback():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(data_driven=True, epochs=200_000)
     model_path = "checkpoints/rnn256_softplus_muscle_act_feedback"
@@ -1067,11 +1067,11 @@ def train_rnn256_softplus_muscle_act_feedback():
 def train_rnn256_softplus_muscle_act_feedback_multitask():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(data_driven=True, epochs=200_000)
     model_path = "checkpoints/rnn256_softplus_muscle_act_feedback_multitask"
@@ -1084,11 +1084,11 @@ def train_rnn256_softplus_muscle_act_feedback_multitask():
 def train_rnn256_softplus_muscle_act_nofeedback():
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     mult_train = MultitaskTrainer(
         data_driven=True, zero_feedback=True, inp_size=14, epochs=200_000
@@ -1103,11 +1103,11 @@ def train_rnn256_softplus_muscle_act_nofeedback():
 def continue_training(model_name):
     """Launch a predefined training run for this model configuration.
 
-        This wrapper centralizes the checkpoint path, model filename, feedback
-        settings, and task set used for a specific experiment. It intentionally
-        contains little logic beyond constructing the trainer and calling
-        ``MultitaskTrainer.train`` so that experiment provenance is visible in one
-        place.
+    This wrapper centralizes the checkpoint path, model filename, feedback
+    settings, and task set used for a specific experiment. It intentionally
+    contains little logic beyond constructing the trainer and calling
+    ``MultitaskTrainer.train`` so that experiment provenance is visible in one
+    place.
     """
     model_path = f"checkpoints/{model_name}"
     model_file = f"{model_name}.pth"

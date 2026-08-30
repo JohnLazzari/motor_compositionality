@@ -93,11 +93,11 @@ def _plot_interpolated_fp_object(ax, fps, pca_obj, mrnn, i, dh, colors):
     or numerical logic in one place so figure-generation wrappers stay concise.
     """
     for n in range(fps.n):
-        zstar = pca_obj.transform(fps[n].F_xstar)
+        zstar = pca_obj.transform(mrnn.activation(fps[n].xstar))
         linear = mLinearization(mrnn)
         input = torch.zeros(size=(mrnn.total_num_inputs,))
         real, _, _ = linear.eigendecomposition(
-            input, fps[n].xstar[0], fps[n].F_xstar[0], dh=dh
+            input, fps[n].xstar[0], mrnn.activation(fps[n].xstar[0]), dh=dh
         )
         # Stability of top eigenvalue
         # stability = max(real)

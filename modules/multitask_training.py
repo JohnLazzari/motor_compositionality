@@ -157,7 +157,6 @@ class MultitaskTrainer:
 
         if transfer:
             mrnn_params["add_new_rule_inputs"] = True
-            mrnn_params["num_new_inputs"] = 10
 
         if self.network == "rnn":
             policy = RNNPolicy(**mrnn_params)
@@ -167,8 +166,6 @@ class MultitaskTrainer:
             )
         else:
             raise ValueError("Not a valid architecture")
-
-        optimizer = torch.optim.Adam(policy.parameters(), lr=self.lr)
 
         # default loading paths to given paths if None
         if load_model_path is None:
@@ -183,8 +180,24 @@ class MultitaskTrainer:
                 map_location=torch.device("cpu"),
             )
             policy.load_state_dict(checkpoint["agent_state_dict"])
-            if load_optim:
-                optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
+
+        if transfer:
+            self._freeze_transfer_parameters(policy)
+
+        trainable_parameters = [
+            param for param in policy.parameters() if param.requires_grad
+        ]
+        if not trainable_parameters:
+            raise ValueError("No trainable parameters found for optimization")
+        optimizer = torch.optim.Adam(trainable_parameters, lr=self.lr)
+
+        if load_model and load_optim:
+            if transfer:
+                raise ValueError(
+                    "Cannot load optimizer state when transfer=True because only "
+                    "input_new_rules parameters are optimized."
+                )
+            optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
 
         if env_dict is None:
             env_dict = self.full_env_dict
@@ -297,9 +310,7 @@ class MultitaskTrainer:
             optimizer.zero_grad()
             loss.backward()
 
-            torch.nn.utils.clip_grad_norm_(
-                policy.parameters(), max_norm=1.0
-            )  # important!
+            torch.nn.utils.clip_grad_norm_(trainable_parameters, max_norm=1.0)
             optimizer.step()
 
             # add losses for individual envs
@@ -484,6 +495,39 @@ class MultitaskTrainer:
         }
 
     @staticmethod
+    def _freeze_transfer_parameters(policy):
+        """Freeze all transfer parameters except new-rule input columns.
+
+        mRNNTorch finalizes input regions into one combined ``mrnn.W_inp`` matrix,
+        so the trainable new-rule connection is not exposed as a separately named
+        parameter. During transfer, ``input_new_rules`` is inserted before the
+        frozen ``condition`` input region, so the first ``num_units`` columns of
+        ``W_inp`` correspond to the new rule inputs. A gradient hook masks all
+        other columns, leaving recurrent weights, condition-input columns, and the
+        output readout fixed.
+        """
+        mrnn = policy.mrnn
+        if "input_new_rules" not in mrnn.inp_dict:
+            raise ValueError(
+                "transfer=True requires a policy with an input_new_rules region"
+            )
+        if not hasattr(mrnn, "W_inp"):
+            raise ValueError("transfer=True requires finalized input connectivity")
+
+        for _, param in policy.named_parameters():
+            param.requires_grad = False
+
+        new_rule_units = mrnn.inp_dict["input_new_rules"].num_units
+        transfer_mask = torch.zeros_like(mrnn.W_inp)
+        transfer_mask[:, :new_rule_units] = 1
+        mrnn.W_inp.requires_grad = True
+        mrnn.W_inp._transfer_trainable_mask = transfer_mask
+        mrnn.W_inp.register_hook(lambda grad: grad * transfer_mask)
+
+        print("Transfer training will optimize only:")
+        print(f"  mrnn.W_inp[:, :{new_rule_units}]  # input_new_rules columns")
+
+    @staticmethod
     def _condition_muscle_acts(condition_data, direction_indices, device):
         """Return saved target muscle activity for selected directions."""
         target_indices = torch.as_tensor(
@@ -500,9 +544,15 @@ class MultitaskTrainer:
 
     @staticmethod
     def l1_weight(rnn, scale: float):
+        """Return an L1 penalty over parameters that are currently trainable."""
         l1 = 0
         for _, param in rnn.named_parameters():
-            l1 += torch.mean(torch.abs(torch.flatten(param)))
+            if param.requires_grad:
+                mask = getattr(param, "_transfer_trainable_mask", None)
+                if mask is None:
+                    l1 += torch.mean(torch.abs(torch.flatten(param)))
+                else:
+                    l1 += torch.sum(torch.abs(param) * mask) / torch.sum(mask)
         l1 *= scale
         return l1
 
