@@ -22,10 +22,10 @@ plt.rcParams.update({"font.size": 18})  # Sets default font size for all text
 def plot_test_performance(model_name):
     """Plot saved validation or transfer-loss traces for model comparison.
 
-        The function reads cached training logs from the checkpoint directory,
-        formats the relevant task traces with consistent axes and line styles, and
-        writes the figure into the model's results tree. No model evaluation is run
-        during plotting.
+    The function reads cached training logs from the checkpoint directory,
+    formats the relevant task traces with consistent axes and line styles, and
+    writes the figure into the model's results tree. No model evaluation is run
+    during plotting.
     """
     exp_path = f"results/{model_name}/performance"
 
@@ -56,48 +56,33 @@ def plot_test_performance(model_name):
 def plot_test_performance_held_out(model_name):
     """Plot saved validation or transfer-loss traces for model comparison.
 
-        The function reads cached training logs from the checkpoint directory,
-        formats the relevant task traces with consistent axes and line styles, and
-        writes the figure into the model's results tree. No model evaluation is run
-        during plotting.
+    The function reads cached training logs from the checkpoint directory,
+    formats the relevant task traces with consistent axes and line styles, and
+    writes the figure into the model's results tree. No model evaluation is run
+    during plotting.
     """
     model_path = f"checkpoints/{model_name}"
-    model_path_baseline = f"checkpoints/{model_name}"
+    model_path_baseline = "checkpoints/rnn256_softplus"
     exp_path = f"results/{model_name}/performance"
 
-    env_list = ["DlyHalfCircleCClk", "DlyFullCircleCClk"]
+    env_list = ["CClkCycle", "CClkCurvedReach"]
 
     create_dir(exp_path)
 
-    testing_performance = {}
-    testing_performance_baseline = {}
-    for env in env_list:
-        testing_performance[env] = []
-        testing_performance_baseline[env] = []
+    colors = ["cyan", "purple"]
 
-    colors = ["purple", "cyan"]
-
-    with open(os.path.join(model_path, "performance.txt"), "r") as f:
-        for line in f:
-            for env in env_list:
-                if f"{env}|" in line:
-                    # Parse the logged scalar after the task-name delimiter.
-                    after = line.split(f"{env}|", 1)[1].strip()
-                    testing_performance[env].append(float(after))
-
-    with open(os.path.join(model_path_baseline, "performance.txt"), "r") as f:
-        for line in f:
-            for env in env_list:
-                if f"{env}|" in line:
-                    # Parse the logged scalar after the task-name delimiter.
-                    after = line.split(f"{env}|", 1)[1].strip()
-                    testing_performance_baseline[env].append(float(after))
+    testing_performance = load_pickle(os.path.join(model_path, "val_env_losses.pkl"))
+    testing_performance_baseline = load_pickle(
+        os.path.join(model_path_baseline, "val_env_losses.pkl")
+    )
 
     plt.figure(figsize=(4, 4))
-    for i, env in enumerate(testing_performance):
-        plt.plot(testing_performance[env], linewidth=4, color=colors[i])
+    for i, env in enumerate(env_list):
+        env_losses = testing_performance[env]
+        baseline_env_losses = testing_performance_baseline[env]
+        plt.plot(env_losses, linewidth=4, color=colors[i])
         (baseline,) = plt.plot(
-            testing_performance_baseline[env][: len(testing_performance[env])],
+            baseline_env_losses[: len(env_losses)],
             linewidth=4,
             color=colors[i],
             alpha=0.5,
@@ -106,7 +91,7 @@ def plot_test_performance_held_out(model_name):
 
     # Remove nonessential plot spines before saving.
     ax = plt.gca()
-    ax.set_ylim([0, 0.2])
+    # ax.set_ylim([0, 0.2])
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     save_fig(os.path.join(exp_path, "testing_performance"), eps=True)
@@ -115,10 +100,10 @@ def plot_test_performance_held_out(model_name):
 def plot_transfer_losses():
     """Plot saved validation or transfer-loss traces for model comparison.
 
-        The function reads cached training logs from the checkpoint directory,
-        formats the relevant task traces with consistent axes and line styles, and
-        writes the figure into the model's results tree. No model evaluation is run
-        during plotting.
+    The function reads cached training logs from the checkpoint directory,
+    formats the relevant task traces with consistent axes and line styles, and
+    writes the figure into the model's results tree. No model evaluation is run
+    during plotting.
     """
     model_names = [
         "rnn256_softplus_heldout_transfer",

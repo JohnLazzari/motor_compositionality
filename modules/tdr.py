@@ -95,7 +95,7 @@ class TDR:
 
         start, end = trial_data["epoch_bounds"][self.epoch]
         if self.epoch == "movement":
-            start += 10
+            start += 15
         return trial_data[self.system][:, start:end]
 
     def make_F(self, trial_metadata):

@@ -92,13 +92,17 @@ def _plot_interpolated_fp_object(ax, fps, pca_obj, mrnn, i, dh, colors):
     command line directly. The helper keeps repeated data preparation, plotting,
     or numerical logic in one place so figure-generation wrappers stay concise.
     """
+    if fps.n == 0:
+        print("no fp found")
     for n in range(fps.n):
         zstar = pca_obj.transform(mrnn.activation(fps[n].xstar))
+        """
         linear = mLinearization(mrnn)
         input = torch.zeros(size=(mrnn.total_num_inputs,))
         real, _, _ = linear.eigendecomposition(
             input, fps[n].xstar[0], mrnn.activation(fps[n].xstar[0]), dh=dh
         )
+        """
         # Stability of top eigenvalue
         # stability = max(real)
         stability = 0.1
@@ -174,7 +178,6 @@ def interpolated_fps(
     task1_period="all",
     task2_period="all",
     input_component=None,
-    add_new_rule_inputs=False,
 ):
     # Task 1 and task 2 period represent either collecting only half of the movement, or all, in specific periods
     # These values can be first, second, or all
@@ -190,17 +193,16 @@ def interpolated_fps(
     test = Test(
         model_path,
         model_name,
-        add_new_rule_inputs=add_new_rule_inputs,
     )
 
-    NOISE_SCALE = 0.25  # Standard deviation of noise added to initial states
-    N_INITS = 256  # The number of initial states to provide
+    NOISE_SCALE = 0.1  # Standard deviation of noise added to initial states
+    N_INITS = 100  # The number of initial states to provide
 
     # Get variance of units across tasks and save to pickle file in model directory
     # Doing so across rules only
     options = {
-        "batch_size": 8,
-        "reach_conds": torch.arange(0, 32, 4),
+        "batch_size": 16,
+        "reach_conds": torch.arange(0, 32, 2),
         "delay_cond": 1,
         "speed_cond": 5,
         "deterministic": True,
@@ -219,25 +221,22 @@ def interpolated_fps(
     inp2 = get_interpolation_input(trial_data2, task2_period)
 
     fpf_hps = {
-        "max_iters": 750,
-        "lr_init": 0.25,
-        "outlier_distance_scale": 100.0,
+        "max_iters": 1500,
+        "lr_init": 0.1,
+        "outlier_distance_scale": 250.0,
         "verbose": True,
         "super_verbose": False,
+        "n_iters_per_print_update": 1,
         "tol_unique": 2.0,
     }
 
-    timestep = trial_data1["epoch_bounds"]["movement"][1]
+    if "delay" in (task1_period, task2_period):
+        timestep = trial_data1["epoch_bounds"]["delay"][1] - 1
+    else:
+        timestep = trial_data1["epoch_bounds"]["movement"][1]
 
     cond_fps_list = []
     for c, (cond1, cond2) in enumerate(zip(inp1, inp2)):
-        # Setup environment and initialize it
-        env = env_dict[task1](
-            effector=mn.effector.RigidTendonArm26(mn.muscle.MujocoHillMuscle())
-        )
-        # Initialize environment timing and target state before choosing analysis timesteps.
-        _, _ = env.reset(testing=True, options=options)
-
         # Draw a line from fingertip to goal
         interpolated_input = _build_interpolation_input(cond1, cond2, input_component)
 
@@ -248,7 +247,7 @@ def interpolated_fps(
         # Find fixed points for each interpolated rule input.
         for i, inp in enumerate(interpolated_input):
             # Seed the fixed point search from the corresponding trial state.
-            init_state = trial_data1["h"][c, timestep]
+            init_state = trial_data1["x"][c, timestep]
 
             # Draw noisy samples around the trial hidden state for fixed point optimization.
             initial_states = fpf.sample_states(
@@ -260,9 +259,7 @@ def interpolated_fps(
             inp = inp.repeat(N_INITS, 1)
 
             # Run the fixed point search for this interpolated input.
-            unique_fps, _ = fpf.find_fixed_points(
-                initial_states, inp[None, :], optimize_h=True
-            )
+            unique_fps, _ = fpf.find_fixed_points(initial_states, inp, optimize_h=True)
 
             # Store fixed points and the interpolation index that generated them.
             fps_list.append({"fps": unique_fps, "interp_point": i})
@@ -342,7 +339,6 @@ def plot_interpolated_fps(
     task1_period="all",
     task2_period="all",
     input_component=None,
-    add_new_rule_inputs=False,
     save_metrics=False,
     y_dist=1,
 ):
@@ -408,14 +404,13 @@ def plot_interpolated_fps(
     test = Test(
         model_path,
         model_name,
-        add_new_rule_inputs=add_new_rule_inputs,
     )
 
     fps = load_pickle(load_name)
 
     options = {
-        "batch_size": 16,
-        "reach_conds": torch.arange(0, 32, 2),
+        "batch_size": 8,
+        "reach_conds": torch.arange(0, 32, 4),
         "delay_cond": 1,
         "speed_cond": 5,
     }
@@ -430,20 +425,34 @@ def plot_interpolated_fps(
         env_dict[task2],
     )
 
-    trial_data1_h_epoch = trial_data1["h"][
-        :,
-        trial_data1["epoch_bounds"]["movement"][0] : trial_data1["epoch_bounds"][
-            "movement"
-        ][1],
-    ]
-    trial_data2_h_epoch = trial_data2["h"][
-        :,
-        trial_data2["epoch_bounds"]["movement"][0] : trial_data2["epoch_bounds"][
-            "movement"
-        ][1],
-    ]
-    halfway_task1 = int(trial_data1_h_epoch.shape[1] / 2)
+    if task1_period == "delay":
+        trial_data1_h_epoch = trial_data1["h"][
+            :,
+            trial_data1["epoch_bounds"]["delay"][0] : trial_data1["epoch_bounds"][
+                "delay"
+            ][1],
+        ]
+        trial_data2_h_epoch = trial_data2["h"][
+            :,
+            trial_data2["epoch_bounds"]["delay"][0] : trial_data2["epoch_bounds"][
+                "delay"
+            ][1],
+        ]
+    else:
+        trial_data1_h_epoch = trial_data1["h"][
+            :,
+            trial_data1["epoch_bounds"]["movement"][0] : trial_data1["epoch_bounds"][
+                "movement"
+            ][1],
+        ]
+        trial_data2_h_epoch = trial_data2["h"][
+            :,
+            trial_data2["epoch_bounds"]["movement"][0] : trial_data2["epoch_bounds"][
+                "movement"
+            ][1],
+        ]
 
+    halfway_task1 = int(trial_data1_h_epoch.shape[1] / 2)
     trajectory_point = trial_data1_h_epoch[:, halfway_task1]
 
     colors_conds = plt.cm.inferno(np.linspace(0, 1, 16))

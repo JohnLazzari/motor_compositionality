@@ -98,17 +98,16 @@ def dsa_similarity_matrix(model_name):
     exp_path = f"results/{model_name}/compositionality/dsa"
 
     options = {
-        "batch_size": 32,
-        "reach_conds": np.arange(0, 32, 1),
+        "batch_size": 256,
+        "reach_conds": np.tile(np.arange(0, 32, 1), 8),
         "speed_cond": 5,
-        "deterministic": True,
     }
 
     trial_data_h = []
     trial_data_colors = []
 
     trial_data, _, _ = _gather_env_pairs_from_trial(
-        model_name, "h", options, remove_transients=False
+        model_name, "h", options, remove_transients=False, noise=True
     )
 
     for env in trial_data:
@@ -131,11 +130,11 @@ def dsa_similarity_matrix(model_name):
 
     dsa = DSA(
         trial_data_h,
-        n_delays=60,
+        n_delays=90,
         rank=250,
         verbose=True,
         score_method="euclidean",
-        device="cpu",
+        device="cuda",
     )
     similarities = dsa.fit_score()
 

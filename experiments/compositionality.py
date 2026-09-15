@@ -11,10 +11,11 @@ warnings.filterwarnings("ignore")
 
 from utils.compositionality_utils import (
     get_epoch_act,
-    dsa_similarity_matrix,
     plot_primitive_axes,
     composite_input_optimization,
     sequential_input_kinematics,
+    rule_input_epoch_pc_heatmap,
+    composite_rule_input_vector_alignment,
 )
 from utils.plot_utils import (
     save_fig,
@@ -441,14 +442,19 @@ def run_composite_input_optimization(model_name):
         "batch_size": 8,
         "reach_conds": np.arange(0, 32, 4),
         "speed_cond": 1,
-        "deterministic": True,
         "custom_delay": 150,
+        "deterministic": True,
     }
 
     all_trial_data = {}
     for env in extension_dict:
         trial_data = composite_input_optimization(
-            model_path, model_name, options, extension_dict[env], env
+            model_path,
+            model_name,
+            options,
+            extension_dict[env],
+            env,
+            num_iters=250,
         )
         all_trial_data[env] = trial_data
 
@@ -536,6 +542,28 @@ def plot_composite_input_kinematics(model_name):
             )
 
         for i, batch in enumerate(composite_xy):
+            standard_batch = standard_xy[i]
+            fill_len = min(len(standard_batch), len(batch))
+            standard_fill = np.asarray(standard_batch[:fill_len].detach().cpu())
+            composite_fill = np.asarray(batch[:fill_len].detach().cpu())
+            ax.fill(
+                np.concatenate(
+                    [
+                        standard_fill[:, 0],
+                        np.flip(composite_fill[:, 0]),
+                    ]
+                ),
+                np.concatenate(
+                    [
+                        standard_fill[:, 1],
+                        np.flip(composite_fill[:, 1]),
+                    ]
+                ),
+                color=colors[i],
+                alpha=0.15,
+                linewidth=0,
+                zorder=0,
+            )
             ax.plot(
                 batch[:, 0],
                 batch[:, 1],
@@ -576,81 +604,246 @@ def plot_composite_input_kinematics(model_name):
 
     for env_name, env in extension_dict.items():
         standard_trial = test.trial(options, env)
-        plot_env_kinematics(standard_trial["xy"], trial_data[env_name]["xy"][::2])
+        plot_env_kinematics(standard_trial["xy"], trial_data[env_name]["xy"])
         save_fig(os.path.join(exp_path, f"extension_kinematics_{env_name}"), eps=True)
 
 
 def plot_composite_input_init(model_name):
-    """Generate and save the plot associated with this analysis helper.
+    """Plot baseline and composite delay-end states in a shared 3D PCA space.
 
-    The helper prepares the model path, loads or simulates the required trial
-    data, applies the local analysis transform, and writes the resulting figure
-    to the corresponding ``results`` subdirectory. It does not return analysis
-    data; downstream use should read the saved figure or the cached inputs used
-    to create it.
+    The baseline states come from normal extension-task trials at the final
+    delay timestep, averaged across direction conditions. The composite states
+    come from the optimized composite-rule-input trials at the same delay-end
+    timestep. A PCA basis is fit on both baseline and composite delay-end
+    states, and both point sets are transformed with that shared basis.
     """
     exp_path = f"results/{model_name}/compositionality/composite_rule_inputs/init_cond"
     load_name = f"checkpoints/{model_name}/composite_rule_inputs.pkl"
     trial_data = load_pickle(load_name)
     colors_envs = plt.cm.tab10(np.linspace(0, 1, len(env_dict)))
 
-    # Plot baseline delay states and optimized composite delay trajectories in a shared PCA space.
     env_hs, _ = get_epoch_act(
-        model_name, "delay", "extension", "h", delay_cond=2, batch_size=32
+        model_name, "delay", "extension", "h", delay_cond=2, batch_size=8, speed_cond=1
     )
+    env_hs = np.concatenate([env_h.detach().cpu().numpy() for env_h in env_hs], axis=0)
 
-    env_hs = np.concatenate(env_hs)
+    composite_points = []
+    for env in extension_dict:
+        _, delay_end = delay_bounds(trial_data[env])
+        composite_h = trial_data[env]["h"][:, delay_end - 1].mean(axis=0, keepdims=True)
+        composite_points.append(composite_h.detach().cpu().numpy())
+    composite_points = np.concatenate(composite_points, axis=0)
+
     epoch_pca = PCA(n_components=3)
     epoch_pca.fit(env_hs)
+    reduced_baseline = epoch_pca.transform(env_hs)
+    reduced_composites = epoch_pca.transform(composite_points)
+
+    all_points = np.concatenate([reduced_baseline, reduced_composites], axis=0)
+    z_range = np.ptp(all_points[:, 2])
+    shadow_z = all_points[:, 2].min() - 0.08 * z_range
 
     _, ax = ax_3d_no_grid()
     for e, env in enumerate(extension_dict):
-        delay_start, delay_end = delay_bounds(trial_data[env])
-        composite_h = trial_data[env]["h"][:, delay_start:delay_end]
-        composite_h = composite_h.mean(dim=0)
-
-        all_data_for_min = np.concatenate([composite_h, env_hs])
-        red_all_data_for_min = epoch_pca.transform(all_data_for_min)
-        min_val = np.min(red_all_data_for_min)
-
-        reduced_baseline = epoch_pca.transform(env_hs)
+        color = colors_envs[e]
+        ax.scatter(
+            reduced_baseline[e, 0],
+            reduced_baseline[e, 1],
+            shadow_z,
+            s=200,
+            marker="o",
+            color="0.75",
+            alpha=0.35,
+            depthshade=False,
+        )
         ax.scatter(
             reduced_baseline[e, 0],
             reduced_baseline[e, 1],
             reduced_baseline[e, 2],
             s=200,
             marker="o",
-            color=colors_envs[e],
+            color=color,
+            depthshade=False,
         )
         ax.scatter(
-            reduced_baseline[e, 0],
-            reduced_baseline[e, 1],
-            min_val,
+            reduced_composites[e, 0],
+            reduced_composites[e, 1],
+            shadow_z,
             s=200,
-            marker="o",
-            color=colors_envs[e],
-            alpha=0.10,
+            marker="X",
+            color="0.75",
+            alpha=0.35,
+            depthshade=False,
+        )
+        ax.scatter(
+            reduced_composites[e, 0],
+            reduced_composites[e, 1],
+            reduced_composites[e, 2],
+            s=200,
+            marker="X",
+            color=color,
+            depthshade=False,
+        )
+        ax.plot(
+            [reduced_baseline[e, 0], reduced_composites[e, 0]],
+            [reduced_baseline[e, 1], reduced_composites[e, 1]],
+            [shadow_z, shadow_z],
+            linestyle=":",
+            linewidth=2,
+            color="0.75",
+            alpha=0.35,
+            zorder=0,
+        )
+        ax.plot(
+            [reduced_baseline[e, 0], reduced_composites[e, 0]],
+            [reduced_baseline[e, 1], reduced_composites[e, 1]],
+            [reduced_baseline[e, 2], reduced_composites[e, 2]],
+            linestyle=":",
+            linewidth=2,
+            color=color,
+            alpha=0.8,
         )
 
-        reduced_composite = epoch_pca.transform(composite_h)
-        ax.scatter(
-            reduced_composite[-1, 0],
-            reduced_composite[-1, 1],
-            min_val,
-            s=200,
-            marker="X",
-            color=colors_envs[e],
-            alpha=0.10,
+    save_fig(os.path.join(exp_path, "extension_init_all"), eps=True)
+
+
+def plot_composite_input_movement_trajs(model_name):
+    """Overlay baseline and composite-rule movement trajectories in PCA space.
+
+    For each extension task, the baseline network is run on eight direction
+    conditions and averaged across conditions before dimensionality reduction.
+    A shared PCA basis is fit to the condition-averaged baseline movement
+    trajectories across tasks and timesteps. Baseline trajectories are plotted
+    as dotted lines, while the optimized composite-rule trajectory for the same
+    task is also averaged across conditions, projected with the same PCA object,
+    and plotted as a solid line. The PCA keeps three dimensions for the
+    reduction step, and the figure displays all three PCs.
+    """
+
+    exp_path = f"results/{model_name}/compositionality/composite_rule_inputs/trajs"
+    model_path = f"checkpoints/{model_name}"
+    load_name = os.path.join(model_path, "composite_rule_inputs.pkl")
+    composite_input_data = load_pickle(load_name)
+    test = Test(model_path, model_name)
+    colors_envs = plt.cm.tab10(np.linspace(0, 1, len(env_dict)))
+    options = {
+        "batch_size": 8,
+        "reach_conds": np.arange(0, 32, 4),
+        "speed_cond": 1,
+        "deterministic": True,
+        "custom_delay": 150,
+    }
+
+    baseline_movements = {}
+    pca_fit_data = []
+    for env_name, env in extension_dict.items():
+        baseline_trial = test.trial(options, env)
+        mov_beg = baseline_trial["epoch_bounds"]["movement"][0]
+        mov_end = baseline_trial["epoch_bounds"]["movement"][1]
+        baseline_h = baseline_trial["h"][:, mov_beg + 10 : mov_end].mean(axis=0)
+        baseline_h = baseline_h.detach().cpu().numpy()
+        baseline_movements[env_name] = baseline_h
+        pca_fit_data.append(baseline_h)
+
+    movement_pca = PCA(n_components=3)
+    movement_pca.fit(np.concatenate(pca_fit_data, axis=0))
+
+    projected_fit_data = movement_pca.transform(np.concatenate(pca_fit_data, axis=0))
+    z_range = np.ptp(projected_fit_data[:, 2])
+    shadow_z = projected_fit_data[:, 2].min() - 0.08 * z_range
+
+    _, ax = ax_3d_no_grid()
+    for e, env_name in enumerate(extension_dict):
+        color = colors_envs[e]
+        baseline_h = baseline_movements[env_name]
+        baseline_reduced = movement_pca.transform(baseline_h)
+        ax.plot(
+            baseline_reduced[:, 0],
+            baseline_reduced[:, 1],
+            np.full(baseline_reduced.shape[0], shadow_z),
+            linestyle=":",
+            linewidth=2,
+            color="0.75",
+            alpha=0.35,
+            zorder=0,
+        )
+        ax.plot(
+            baseline_reduced[:, 0],
+            baseline_reduced[:, 1],
+            baseline_reduced[:, 2],
+            linestyle=":",
+            linewidth=2,
+            color=color,
+            alpha=0.7,
         )
         ax.scatter(
-            reduced_composite[-1, 0],
-            reduced_composite[-1, 1],
-            reduced_composite[-1, 2],
-            s=200,
-            marker="X",
-            color=colors_envs[e],
+            baseline_reduced[0, 0],
+            baseline_reduced[0, 1],
+            baseline_reduced[0, 2],
+            marker="^",
+            s=80,
+            color=color,
+            depthshade=False,
         )
-    save_fig(os.path.join(exp_path, "extension_init_all"), eps=False)
+        ax.scatter(
+            baseline_reduced[-1, 0],
+            baseline_reduced[-1, 1],
+            baseline_reduced[-1, 2],
+            marker="x",
+            s=80,
+            color=color,
+            depthshade=False,
+        )
+
+        composite_mov_beg = composite_input_data[env_name]["epoch_bounds"]["movement"][
+            0
+        ]
+        composite_mov_end = composite_input_data[env_name]["epoch_bounds"]["movement"][
+            1
+        ]
+        composite_h = composite_input_data[env_name]["h"][
+            :, composite_mov_beg + 10 : composite_mov_end
+        ]
+        composite_h = composite_h.mean(axis=0).detach().cpu().numpy()
+        composite_reduced = movement_pca.transform(composite_h)
+        ax.plot(
+            composite_reduced[:, 0],
+            composite_reduced[:, 1],
+            np.full(composite_reduced.shape[0], shadow_z),
+            linestyle="-",
+            linewidth=4,
+            color="0.75",
+            alpha=0.35,
+            zorder=0,
+        )
+        ax.plot(
+            composite_reduced[:, 0],
+            composite_reduced[:, 1],
+            composite_reduced[:, 2],
+            linestyle="-",
+            linewidth=4,
+            color=color,
+        )
+        ax.scatter(
+            composite_reduced[0, 0],
+            composite_reduced[0, 1],
+            composite_reduced[0, 2],
+            marker="^",
+            s=80,
+            color=color,
+            depthshade=False,
+        )
+        ax.scatter(
+            composite_reduced[-1, 0],
+            composite_reduced[-1, 1],
+            composite_reduced[-1, 2],
+            marker="x",
+            s=80,
+            color=color,
+            depthshade=False,
+        )
+
+    save_fig(os.path.join(exp_path, "extension_movement_trajs"), eps=True)
 
 
 def _model_name_from_checkpoint(model_path):
@@ -696,7 +889,7 @@ def composite_input_kinematic_loss_difference_models():
     tasks, with task-wise standard deviation error bars.
     """
     model_paths = [
-        "checkpoints/rnn256_softplus_latest",
+        "checkpoints/rnn256_softplus",
         "checkpoints/rnn256_softplus_nofeedback",
         "checkpoints/rnn256_softplus_muscle_act_feedback_multitask",
         "checkpoints/rnn256_softplus_muscle_act_feedback",
@@ -792,6 +985,26 @@ def composite_input_kinematic_loss_difference_models():
     return per_model_results
 
 
+def plot_rule_input_epoch_pc_heatmap(model_name):
+    """Plot rule-input alignment with delay and movement hidden-state PCA axes."""
+
+    rule_input_epoch_pc_heatmap(model_name)
+
+
+def plot_composite_rule_input_vector_alignment(model_name):
+    """Plot alignment between optimized composite input drives and native rule vectors."""
+
+    composite_rule_input_vector_alignment(model_name)
+
+
+def plot_composite_rule_input_epoch_pc_heatmap(model_name):
+    """Plot composite rule-drive alignment with epoch PCA axes."""
+
+    rule_input_epoch_pc_heatmap(
+        model_name, rule_input_type="composite", use_readout=True
+    )
+
+
 #################### Sequential input experiments ####################
 
 
@@ -839,8 +1052,16 @@ if __name__ == "__main__":
         plot_composite_input_kinematics(args.model_name)
     elif args.experiment == "plot_composite_input_init":
         plot_composite_input_init(args.model_name)
+    elif args.experiment == "plot_composite_input_movement_trajs":
+        plot_composite_input_movement_trajs(args.model_name)
     elif args.experiment == "composite_input_kinematic_loss_difference_models":
         composite_input_kinematic_loss_difference_models()
+    elif args.experiment == "plot_rule_input_epoch_pc_heatmap":
+        plot_rule_input_epoch_pc_heatmap(args.model_name)
+    elif args.experiment == "plot_composite_rule_input_vector_alignment":
+        plot_composite_rule_input_vector_alignment(args.model_name)
+    elif args.experiment == "plot_composite_rule_input_epoch_pc_heatmap":
+        plot_composite_rule_input_epoch_pc_heatmap(args.model_name)
 
     # Sequential rule-input experiments.
 

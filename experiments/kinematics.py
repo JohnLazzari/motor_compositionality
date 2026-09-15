@@ -30,11 +30,11 @@ plt.rcParams.update({"font.size": 18})  # Sets default font size for all text
 def plot_kin_2d(ax, tg, xy, color, linestyle="solid", alpha=0.75):
     """Generate and save the plot associated with this analysis helper.
 
-        The helper prepares the model path, loads or simulates the required trial
-        data, applies the local analysis transform, and writes the resulting figure
-        to the corresponding ``results`` subdirectory. It does not return analysis
-        data; downstream use should read the saved figure or the cached inputs used
-        to create it.
+    The helper prepares the model path, loads or simulates the required trial
+    data, applies the local analysis transform, and writes the resulting figure
+    to the corresponding ``results`` subdirectory. It does not return analysis
+    data; downstream use should read the saved figure or the cached inputs used
+    to create it.
     """
     ax.plot(
         xy[:, 0], xy[:, 1], linewidth=4, linestyle=linestyle, alpha=alpha, color=color
@@ -46,11 +46,11 @@ def plot_kin_2d(ax, tg, xy, color, linestyle="solid", alpha=0.75):
 def plot_1d(pos, env, color):
     """Generate and save the plot associated with this analysis helper.
 
-        The helper prepares the model path, loads or simulates the required trial
-        data, applies the local analysis transform, and writes the resulting figure
-        to the corresponding ``results`` subdirectory. It does not return analysis
-        data; downstream use should read the saved figure or the cached inputs used
-        to create it.
+    The helper prepares the model path, loads or simulates the required trial
+    data, applies the local analysis transform, and writes the resulting figure
+    to the corresponding ``results`` subdirectory. It does not return analysis
+    data; downstream use should read the saved figure or the cached inputs used
+    to create it.
     """
     plt.plot(pos, linewidth=4, color=color)
     if env in extension_dict:
@@ -67,9 +67,9 @@ def plot_1d(pos, env, color):
 def _to_numpy(data):
     """Convert tensors or array-like objects to NumPy arrays for analysis code.
 
-        Torch tensors are detached and moved to CPU before conversion so plotting,
-        scikit-learn, and SciPy functions can consume the result without preserving
-        autograd state.
+    Torch tensors are detached and moved to CPU before conversion so plotting,
+    scikit-learn, and SciPy functions can consume the result without preserving
+    autograd state.
     """
     if hasattr(data, "detach"):
         return data.detach().cpu().numpy()
@@ -79,9 +79,9 @@ def _to_numpy(data):
 def _static_action_trial(actions, env, reach_conds, speed, delay_cond=1):
     """Internal helper for the analysis routines in this module.
 
-        Parameters are supplied by the public experiment functions rather than the
-        command line directly. The helper keeps repeated data preparation, plotting,
-        or numerical logic in one place so figure-generation wrappers stay concise.
+    Parameters are supplied by the public experiment functions rather than the
+    command line directly. The helper keeps repeated data preparation, plotting,
+    or numerical logic in one place so figure-generation wrappers stay concise.
     """
     effector = mn.effector.RigidTendonArm26(mn.muscle.MujocoHillMuscle())
     env = env(effector=effector)
@@ -114,9 +114,9 @@ def _static_action_trial(actions, env, reach_conds, speed, delay_cond=1):
 def _plot_static_action_trials(exp_path, muscle_data, action_key, direction_step):
     """Internal helper for the analysis routines in this module.
 
-        Parameters are supplied by the public experiment functions rather than the
-        command line directly. The helper keeps repeated data preparation, plotting,
-        or numerical logic in one place so figure-generation wrappers stay concise.
+    Parameters are supplied by the public experiment functions rather than the
+    command line directly. The helper keeps repeated data preparation, plotting,
+    or numerical logic in one place so figure-generation wrappers stay concise.
     """
     reach_conds = _to_numpy(muscle_data["reach_conds"])
     direction_indices = np.arange(0, len(reach_conds), direction_step)
@@ -160,9 +160,9 @@ def _plot_static_action_trials(exp_path, muscle_data, action_key, direction_step
 def plot_saved_action_kinematics(model_name, direction_step=4):
     """Generate endpoint-kinematic plots for model or saved-action trials.
 
-        The function runs or replays the configured task conditions, extracts the
-        fingertip trajectory, and saves task-specific figures for checking movement
-        geometry, speed dependence, and transfer behavior.
+    The function runs or replays the configured task conditions, extracts the
+    fingertip trajectory, and saves task-specific figures for checking movement
+    geometry, speed dependence, and transfer behavior.
     """
     model_path = f"checkpoints/{model_name}"
     exp_path = f"results/{model_name}/kinematics/saved_actions"
@@ -173,9 +173,9 @@ def plot_saved_action_kinematics(model_name, direction_step=4):
 def plot_task_kinematics(model_name):
     """Generate endpoint-kinematic plots for model or saved-action trials.
 
-        The function runs or replays the configured task conditions, extracts the
-        fingertip trajectory, and saves task-specific figures for checking movement
-        geometry, speed dependence, and transfer behavior.
+    The function runs or replays the configured task conditions, extracts the
+    fingertip trajectory, and saves task-specific figures for checking movement
+    geometry, speed dependence, and transfer behavior.
     """
     model_path = f"checkpoints/{model_name}"
     exp_path = f"results/{model_name}/kinematics"
@@ -217,9 +217,9 @@ def plot_task_kinematics(model_name):
 def plot_speed_kinematics(model_name):
     """Generate endpoint-kinematic plots for model or saved-action trials.
 
-        The function runs or replays the configured task conditions, extracts the
-        fingertip trajectory, and saves task-specific figures for checking movement
-        geometry, speed dependence, and transfer behavior.
+    The function runs or replays the configured task conditions, extracts the
+    fingertip trajectory, and saves task-specific figures for checking movement
+    geometry, speed dependence, and transfer behavior.
     """
 
     model_path = f"checkpoints/{model_name}"
@@ -273,13 +273,16 @@ def plot_speed_kinematics(model_name):
 def plot_task_kinematics_held_out_transfer(model_name):
     """Generate endpoint-kinematic plots for model or saved-action trials.
 
-        The function runs or replays the configured task conditions, extracts the
-        fingertip trajectory, and saves task-specific figures for checking movement
-        geometry, speed dependence, and transfer behavior.
+    The function runs or replays the configured task conditions, extracts the
+    fingertip trajectory, and saves task-specific figures for checking movement
+    geometry, speed dependence, and transfer behavior.
     """
-    transfer_model_name = f"{model_name}_heldout"
-    base_model_path = f"checkpoints/{model_name}"
-    transfer_model_path = f"checkpoints/{model_name}_heldout"
+
+    transfer_model_name = model_name
+    transfer_model_path = f"checkpoints/{model_name}"
+
+    base_model_name = "rnn256_softplus_heldout"
+    base_model_path = "checkpoints/rnn256_softplus_heldout"
 
     exp_path = f"results/{model_name}/kinematics/held_out_transfer"
 
@@ -288,24 +291,22 @@ def plot_task_kinematics_held_out_transfer(model_name):
         "CClkCycle": CClkCycle,
     }
 
-    base_test = Test(base_model_path, model_name)
-    transfer_test = Test(
-        transfer_model_path, transfer_model_name, add_new_rule_inputs=True
-    )
+    base_test = Test(base_model_path, base_model_name)
+    transfer_test = Test(transfer_model_path, transfer_model_name)
 
     plt.rc("figure", figsize=(4, 4))
 
-    for env in env_dict:
+    for env in transfer_env_dict:
         options = {
             "batch_size": 8,
             "reach_conds": torch.arange(0, 32, 4),
-            "speed_cond": 5,
+            "speed_cond": 1,
             "delay_cond": 1,
         }
 
         base_trial_data = base_test.trial(
             options,
-            transfer_env_dict[env],
+            env=transfer_env_dict[env],
         )
 
         transfer_trial_data = transfer_test.trial(
@@ -316,25 +317,23 @@ def plot_task_kinematics_held_out_transfer(model_name):
         # Get kinematics and activity in a center out setting
         # On random and delay
         colors = plt.cm.inferno(np.linspace(0, 1, transfer_trial_data["xy"].shape[0]))
+        _, ax = standard_2d_ax()
 
         for i, (tg, xy) in enumerate(zip(base_trial_data["tg"], base_trial_data["xy"])):
-            plot_kin_2d(tg, xy, colors[i])
+            plot_kin_2d(ax, tg[-1], xy, colors[i], linestyle="dashed", alpha=0.5)
 
         # Access current axes and hide top/right spines
-        plt.gca().spines["top"].set_visible(False)
-        plt.gca().spines["right"].set_visible(False)
         save_fig(
             os.path.join(exp_path, "scatter", f"{env}_before_kinematics"), eps=True
         )
 
+        _, ax = standard_2d_ax()
         for i, (tg, xy) in enumerate(
             zip(transfer_trial_data["tg"], transfer_trial_data["xy"])
         ):
-            plot_kin_2d(tg, xy, colors[i], linestyle="dashed", alpha=0.5)
+            plot_kin_2d(ax, tg[-1], xy, colors[i])
 
         # Access current axes and hide top/right spines
-        plt.gca().spines["top"].set_visible(False)
-        plt.gca().spines["right"].set_visible(False)
         save_fig(os.path.join(exp_path, "scatter", f"{env}_kinematics"), eps=True)
 
 

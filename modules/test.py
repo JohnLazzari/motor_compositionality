@@ -25,7 +25,6 @@ class Test:
         noise_level_act=None,
         noise_level_inp=None,
         device="cpu",
-        add_new_rule_inputs=False,
     ):
         """
         Trial object, stores functions to run a single trial and get data
@@ -69,7 +68,6 @@ class Test:
         self.zero_feedback = mult_train.zero_feedback
         self.single_env = mult_train.single_env
         self.device = device
-        self.add_new_rule_inputs = add_new_rule_inputs
 
         self.policy = self.load_model(
             model_path,
@@ -88,7 +86,6 @@ class Test:
             self.noise_level_act,
             self.noise_level_inp,
             device,
-            add_new_rule_inputs,
         )
 
         self.full_env_dict = {
@@ -232,7 +229,6 @@ class Test:
         noise_act,
         noise_inp,
         device,
-        add_new_rule_inputs=False,
     ):
         # Loading in model
         if network == "rnn":
@@ -251,7 +247,6 @@ class Test:
                 dt=dt,
                 t_const=t_const,
                 device=device,
-                add_new_rule_inputs=add_new_rule_inputs,
             )
 
             checkpoint = load_torch_checkpoint(

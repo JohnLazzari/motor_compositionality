@@ -213,30 +213,40 @@ def get_middle_movement(trial_data):
 
 def split_movement_epoch(trial_data, task_period, system):
     """
-    Extracts a portion of the movement epoch data from the specified system.
+    Extract a task epoch or movement segment from one recorded state space.
 
     Parameters:
     -----------
     trial_data : dict
-        Contains 'epoch_bounds' and system data arrays.
+        Trial dictionary containing ``epoch_bounds`` and the requested state
+        array. The state array is expected to be indexed as
+        ``[conditions, timesteps, units]``.
     task_period : str
-        One of "first", "second", or "all" to specify part of the movement epoch.
+        Period to extract. ``"delay"`` returns the full delay epoch.
+        ``"first"`` and ``"extension"`` return the first half of movement,
+        ``"second"`` and ``"retraction"`` return the second half of movement,
+        and ``"all"`` returns the complete movement epoch.
     system : str
-        Key for the trial data to slice, typically "h" or "muscle_acts".
+        Key for the trial data to slice, typically ``"h"`` for recurrent
+        activity or ``"muscle_acts"`` for muscle activations.
 
     Returns:
     --------
     trial_data_epoch : Tensor-like
-        Activity for the requested movement segment with the original batch and feature dimensions preserved.
+        Activity for the requested epoch with the original condition and unit
+        dimensions preserved.
     """
 
     middle_movement = get_middle_movement(trial_data)
 
-    if task_period == "first":
+    if task_period == "delay":
+        delay_beg, delay_end = delay_bounds(trial_data)
+        trial_data_h_epoch = trial_data[system][:, delay_beg:delay_end]
+    elif task_period in ("first", "extension"):
         trial_data_h_epoch = trial_data[system][
             :, trial_data["epoch_bounds"]["movement"][0] : middle_movement
         ]
-    elif task_period == "second":
+    elif task_period in ("second", "retraction"):
         trial_data_h_epoch = trial_data[system][
             :, middle_movement : trial_data["epoch_bounds"]["movement"][1]
         ]
@@ -248,42 +258,27 @@ def split_movement_epoch(trial_data, task_period, system):
             ][1],
         ]
     else:
-        raise ValueError
+        raise ValueError(f"Unknown task_period: {task_period}")
 
     return trial_data_h_epoch
 
 
 def get_interpolation_input(trial_data, task_period):
-    """
-    Returns a single observation from the movement epoch for interpolation.
+    """Return observation vectors used as endpoints for input interpolation.
 
-    Parameters:
-    -----------
-    trial_data : dict
-        Contains 'epoch_bounds' and 'obs' array.
-    task_period : str
-        One of "first", "second", or "all" to select the interpolation point.
-
-    Returns:
-    --------
-    inp : np.ndarray
-        1D array (features,) from the selected time point.
+    ``task_period`` selects the epoch from which the model input should be
+    sampled. ``"delay"`` uses the final delay timestep. Movement-period labels
+    currently use the movement-end observation, preserving the existing fixed
+    point analyses for extension, retraction, and full-movement inputs.
     """
 
-    middle_movement = int(
-        (
-            trial_data["epoch_bounds"]["movement"][1]
-            + trial_data["epoch_bounds"]["movement"][0]
-        )
-        / 2
-    )
-
-    if task_period == "extension":
+    if task_period == "delay":
+        inp = trial_data["obs"][:, trial_data["epoch_bounds"]["delay"][1] - 1]
+    elif task_period == "extension":
         inp = trial_data["obs"][:, trial_data["epoch_bounds"]["movement"][1]]
     elif task_period == "retraction":
         inp = trial_data["obs"][:, trial_data["epoch_bounds"]["movement"][1]]
     elif task_period == "all":
-        # Use the midpoint observation when a single transition input is needed.
         inp = trial_data["obs"][:, trial_data["epoch_bounds"]["movement"][1]]
     else:
         raise ValueError

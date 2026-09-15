@@ -686,13 +686,12 @@ def create_metric_scatter(
     regression line, and saves a scatter plot grouped by task-combination color.
     """
     _, ax = standard_2d_ax()
+    flattened_subsets = [
+        key for combination in combinations.values() for key in combination
+    ]
 
-    task_metric1 = convert_motif_dict_to_list(
-        [key for key in combinations.keys()], metric1
-    )
-    task_metric2 = convert_motif_dict_to_list(
-        [key for key in combinations.keys()], metric2
-    )
+    task_metric1 = convert_motif_dict_to_list(flattened_subsets, metric1)
+    task_metric2 = convert_motif_dict_to_list(flattened_subsets, metric2)
 
     metric1_list = np.array(task_metric1).reshape((-1, 1))
     metric2_list = np.array(task_metric2).reshape((-1, 1))
@@ -706,9 +705,13 @@ def create_metric_scatter(
     x = np.linspace(0, max(metric1_list))
     ax.plot(x, regression.coef_ * x + regression.intercept_, color="black")
 
-    for c, combination in enumerate(combinations[:-1]):
-        task_metric1_comb = convert_motif_dict_to_list(combination, metric1)
-        task_metric2_comb = convert_motif_dict_to_list(combination, metric2)
+    for c, combination in enumerate(list(combinations.keys())[:-1]):
+        task_metric1_comb = convert_motif_dict_to_list(
+            combinations[combination], metric1
+        )
+        task_metric2_comb = convert_motif_dict_to_list(
+            combinations[combination], metric2
+        )
         ax.scatter(
             task_metric1_comb,
             task_metric2_comb,
@@ -770,7 +773,12 @@ def _plot_metric_bar(combinations, metric, exp_path, metric_name, combination_co
 
 
 def _gather_env_pairs_from_trial(
-    model_name, system, options, combination_type="all", remove_transients=False
+    model_name,
+    system,
+    options,
+    combination_type="all",
+    remove_transients=False,
+    noise=False,
 ):
     """Collect movement activity and pairwise task combinations for one model.
 
@@ -784,7 +792,7 @@ def _gather_env_pairs_from_trial(
 
     all_trial_data = {}
     for env in env_dict:
-        trial_data = test.trial(options, env_dict[env])
+        trial_data = test.trial(options, env_dict[env], noise=noise)
         mov_beg, mov_end = mov_bounds(trial_data)
         offset = 15 if remove_transients else 0
 

@@ -19,8 +19,8 @@ plt.rcParams.update({"font.size": 18})  # Sets default font size for all text
 # ---------------------------------------------------------------- Subset Pair
 
 
-# Movement period with different input interpolations
-def compute_interpolated_fps_halfreach_fullreach_movement(model_name):
+# Delay period with different input interpolations
+def compute_interpolated_fps_halfreach_fullreach_delay(model_name):
     """Compute and cache the analysis data for this experiment.
 
     This helper runs the model under the task conditions encoded in the
@@ -31,16 +31,16 @@ def compute_interpolated_fps_halfreach_fullreach_movement(model_name):
         model_name,
         "Reach",
         "ReachBack",
-        task1_period="all",
-        task2_period="extension",
+        task1_period="delay",
+        task2_period="delay",
     )
 
 
 # ---------------------------------------------------------------- Extension Pair
 
 
-# Movement period with different input interpolations
-def compute_interpolated_fps_halfcircleclk_sinusoidinv_movement(model_name):
+# Delay period with different input interpolations
+def compute_interpolated_fps_halfcircleclk_sinusoidinv_delay(model_name):
     """Compute and cache the analysis data for this experiment.
 
     This helper runs the model under the task conditions encoded in the
@@ -51,16 +51,16 @@ def compute_interpolated_fps_halfcircleclk_sinusoidinv_movement(model_name):
         model_name,
         "ClkCurvedReach",
         "InvSinusoid",
-        task1_period="all",
-        task2_period="all",
+        task1_period="delay",
+        task2_period="delay",
     )
 
 
 # ---------------------------------------------------------------- Retraction Pair
 
 
-# Movement period with different input interpolations
-def compute_interpolated_fps_fullcircleclk_figure8_movement(model_name):
+# Delay period with different input interpolations
+def compute_interpolated_fps_fullcircleclk_figure8_delay(model_name):
     """Compute and cache the analysis data for this experiment.
 
     This helper runs the model under the task conditions encoded in the
@@ -71,16 +71,16 @@ def compute_interpolated_fps_fullcircleclk_figure8_movement(model_name):
         model_name,
         "ClkCycle",
         "Figure8",
-        task1_period="retraction",
-        task2_period="retraction",
+        task1_period="delay",
+        task2_period="delay",
     )
 
 
 # ---------------------------------------------------------------- Extension-Retraction Pair
 
 
-# Movement period with different input interpolations
-def compute_interpolated_fps_sinusoid_fullreach_movement(model_name):
+# Delay period with different input interpolations
+def compute_interpolated_fps_sinusoid_fullreach_delay(model_name):
     """Compute and cache the analysis data for this experiment.
 
     This helper runs the model under the task conditions encoded in the
@@ -91,8 +91,8 @@ def compute_interpolated_fps_sinusoid_fullreach_movement(model_name):
         model_name,
         "Sinusoid",
         "ReachBack",
-        task1_period="all",
-        task2_period="retraction",
+        task1_period="delay",
+        task2_period="delay",
     )
 
 
@@ -104,14 +104,14 @@ def run_all_compute_interpolated_fps(model_name):
     command. Outputs are written by the called functions to their standard
     results directories.
     """
-    compute_interpolated_fps_halfreach_fullreach_movement(model_name)
-    compute_interpolated_fps_halfcircleclk_sinusoidinv_movement(model_name)
-    compute_interpolated_fps_fullcircleclk_figure8_movement(model_name)
-    compute_interpolated_fps_sinusoid_fullreach_movement(model_name)
+    compute_interpolated_fps_halfreach_fullreach_delay(model_name)
+    compute_interpolated_fps_halfcircleclk_sinusoidinv_delay(model_name)
+    compute_interpolated_fps_fullcircleclk_figure8_delay(model_name)
+    compute_interpolated_fps_sinusoid_fullreach_delay(model_name)
 
 
 # ---------------------------------------------------------------- Subset Pair
-def plot_interpolated_fps_halfreach_fullreach_movement(model_name, save_metrics=False):
+def plot_interpolated_fps_halfreach_fullreach_delay(model_name, save_metrics=False):
     """Generate and save the plot associated with this analysis helper.
 
     The helper prepares the model path, loads or simulates the required trial
@@ -124,14 +124,14 @@ def plot_interpolated_fps_halfreach_fullreach_movement(model_name, save_metrics=
         model_name,
         "Reach",
         "ReachBack",
-        task1_period="all",
-        task2_period="extension",
+        task1_period="delay",
+        task2_period="delay",
         save_metrics=save_metrics,
     )
 
 
 # ---------------------------------------------------------------- Extension Pair
-def plot_interpolated_fps_halfcircleclk_sinusoidinv_movement(
+def plot_interpolated_fps_halfcircleclk_sinusoidinv_delay(
     model_name, save_metrics=False
 ):
     """Generate and save the plot associated with this analysis helper.
@@ -146,16 +146,14 @@ def plot_interpolated_fps_halfcircleclk_sinusoidinv_movement(
         model_name,
         "ClkCurvedReach",
         "InvSinusoid",
-        task1_period="all",
-        task2_period="all",
+        task1_period="delay",
+        task2_period="delay",
         save_metrics=save_metrics,
     )
 
 
 # ---------------------------------------------------------------- Retraction Pair
-def plot_interpolated_fps_fullcircleclk_figure8_movement(
-    model_name, save_metrics=False
-):
+def plot_interpolated_fps_fullcircleclk_figure8_delay(model_name, save_metrics=False):
     """Generate and save the plot associated with this analysis helper.
 
     The helper prepares the model path, loads or simulates the required trial
@@ -168,14 +166,14 @@ def plot_interpolated_fps_fullcircleclk_figure8_movement(
         model_name,
         "ClkCycle",
         "Figure8",
-        task1_period="retraction",
-        task2_period="retraction",
+        task1_period="delay",
+        task2_period="delay",
         save_metrics=save_metrics,
     )
 
 
 # ---------------------------------------------------------------- Extension-Retraction Pair
-def plot_interpolated_fps_sinusoid_fullreach_movement(model_name, save_metrics=False):
+def plot_interpolated_fps_sinusoid_fullreach_delay(model_name, save_metrics=False):
     """Generate and save the plot associated with this analysis helper.
 
     The helper prepares the model path, loads or simulates the required trial
@@ -188,8 +186,8 @@ def plot_interpolated_fps_sinusoid_fullreach_movement(model_name, save_metrics=F
         model_name,
         "Sinusoid",
         "ReachBack",
-        task1_period="all",
-        task2_period="retraction",
+        task1_period="delay",
+        task2_period="delay",
         save_metrics=save_metrics,
     )
 
@@ -203,12 +201,12 @@ def run_all_plot_interpolated_fps(model_name):
     command. Outputs are written by the called functions to their standard
     results directories.
     """
-    plot_interpolated_fps_halfreach_fullreach_movement(model_name, save_metrics=False)
-    plot_interpolated_fps_halfcircleclk_sinusoidinv_movement(
+    plot_interpolated_fps_halfreach_fullreach_delay(model_name, save_metrics=False)
+    plot_interpolated_fps_halfcircleclk_sinusoidinv_delay(
         model_name, save_metrics=False
     )
-    plot_interpolated_fps_fullcircleclk_figure8_movement(model_name, save_metrics=False)
-    plot_interpolated_fps_sinusoid_fullreach_movement(model_name, save_metrics=False)
+    plot_interpolated_fps_fullcircleclk_figure8_delay(model_name, save_metrics=False)
+    plot_interpolated_fps_sinusoid_fullreach_delay(model_name, save_metrics=False)
 
 
 if __name__ == "__main__":

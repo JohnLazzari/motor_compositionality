@@ -15,29 +15,21 @@ import motornet as mn
 import os
 import matplotlib.pyplot as plt
 import numpy as np
-import pickle
 import tqdm as tqdm
 from sklearn.decomposition import PCA
-import sklearn
 import matplotlib.patches as mpatches
 from utils.exp_utils import (
+    load_pickle,
     env_dict,
     get_middle_movement,
-    load_pickle,
     extension_dict,
     retraction_dict,
-    interpolate_trial,
 )
-import itertools
-import seaborn as sns
-from DSA import DSA
-import scipy
 from modules.test import Test
 from modules.multitask_training import MultitaskTrainer
 from modules.tdr import TDR, TDR_VARIABLE_NAMES
 from utils.plot_utils import (
     save_fig,
-    standard_2d_ax,
     ax_3d_no_grid,
     no_ticks_2d_ax,
     empty_2d_ax,
@@ -45,6 +37,347 @@ from utils.plot_utils import (
 )
 
 plt.rcParams.update({"font.size": 18})  # Sets default font size for all text
+
+
+EXTENSION_RULE_TASKS = [
+    ("Reach", "Reach"),
+    ("ClkCR", "ClkCurvedReach"),
+    ("CClkCR", "CClkCurvedReach"),
+    ("Sin", "Sinusoid"),
+    ("InvSin", "InvSinusoid"),
+]
+
+
+def _pca_components_to_variance_threshold(pca, threshold=0.95):
+    """Return PCA components needed to reach the requested cumulative variance."""
+
+    cumulative_variance = np.cumsum(pca.explained_variance_ratio_)
+    n_components = int(np.searchsorted(cumulative_variance, threshold) + 1)
+    return pca.components_[:n_components], pca.explained_variance_ratio_[:n_components]
+
+
+def _fit_epoch_pca(epoch_activity):
+    """Fit PCA to concatenated epoch activity."""
+
+    flat_activity = [
+        activity.reshape(-1, activity.shape[-1]) for activity in epoch_activity
+    ]
+    pca = PCA()
+    pca.fit(np.concatenate(flat_activity, axis=0))
+    return pca
+
+
+def _fit_epoch_pca_to_threshold(epoch_activity, threshold=0.90):
+    """Fit PCA to concatenated epoch activity and keep components through threshold."""
+
+    pca = _fit_epoch_pca(epoch_activity)
+    return _pca_components_to_variance_threshold(pca, threshold=threshold)
+
+
+def _rule_input_vectors(test, n_rule_inputs=5):
+    """Return hidden-space input weight vectors for the first extension task rules."""
+
+    input_weights = test.policy.mrnn.W_inp.detach().cpu().numpy()
+    hidden_size = test.hid_size
+
+    if (
+        input_weights.shape[0] == hidden_size
+        and input_weights.shape[1] >= n_rule_inputs
+    ):
+        return input_weights[:, :n_rule_inputs].T
+    if (
+        input_weights.shape[1] == hidden_size
+        and input_weights.shape[0] >= n_rule_inputs
+    ):
+        return input_weights[:n_rule_inputs]
+    raise ValueError(
+        "Could not infer rule-input weight orientation from "
+        f"W_inp shape {input_weights.shape} and hidden size {hidden_size}."
+    )
+
+
+def _weighted_rule_pc_inner_products(rule_vectors, components, variance_weights):
+    """Compute variance-weighted unsigned alignment with selected axes.
+
+    ``rule_vectors`` can be either ``[tasks, hidden]`` for one vector per task or
+    ``[tasks, batch, hidden]`` for optimized composite drives. In the batched
+    case, each condition is scored independently and the task value is the mean
+    across batch conditions.
+    """
+
+    normalized_weights = variance_weights / variance_weights.sum()
+    rule_vectors = np.asarray(rule_vectors)
+    pc_alignments = np.abs(rule_vectors @ components.T)
+    weighted_alignments = pc_alignments @ normalized_weights
+
+    if weighted_alignments.ndim == 1:
+        return weighted_alignments
+    if weighted_alignments.ndim == 2:
+        return weighted_alignments.mean(axis=1)
+    raise ValueError(
+        "Expected rule vectors with shape [tasks, hidden] or [tasks, batch, hidden], "
+        f"got {rule_vectors.shape}."
+    )
+
+
+def _composite_rule_input_vectors(model_path, rule_vectors):
+    """Reconstruct hidden-space drives from optimized composite inputs."""
+
+    composite_data = load_pickle(os.path.join(model_path, "composite_rule_inputs.pkl"))
+    composite_vectors = []
+    for _, env_name in EXTENSION_RULE_TASKS:
+        composite_rule_input = composite_data[env_name]["rule_input"]
+        if hasattr(composite_rule_input, "detach"):
+            composite_rule_input = composite_rule_input.detach().cpu().numpy()
+        else:
+            composite_rule_input = np.asarray(composite_rule_input)
+
+        composite_coefficients = composite_rule_input[:, : len(EXTENSION_RULE_TASKS)]
+        composite_vectors.append(composite_coefficients @ rule_vectors)
+
+    return np.stack(composite_vectors, axis=0)
+
+
+def _heatmap_rule_vectors(model_path, test, rule_input_type):
+    """Return standard or optimized composite rule vectors for the heatmap."""
+
+    rule_vectors = _rule_input_vectors(test, n_rule_inputs=len(EXTENSION_RULE_TASKS))
+    if rule_input_type == "standard":
+        return rule_vectors
+    if rule_input_type == "composite":
+        return _composite_rule_input_vectors(model_path, rule_vectors)
+    raise ValueError(
+        "rule_input_type must be either 'standard' or 'composite', "
+        f"got {rule_input_type!r}."
+    )
+
+
+def _output_weight_vectors(test):
+    output_weights = test.policy.fc.weight.detach().cpu().numpy()
+    hidden_size = test.hid_size
+    if output_weights.shape[1] == hidden_size:
+        return output_weights
+    if output_weights.shape[0] == hidden_size:
+        return output_weights.T
+    raise ValueError(
+        f"Could not infer output-weight orientation from fc.weight shape {output_weights.shape} and hidden size {hidden_size}."
+    )
+
+
+def _orthonormalize_row_vectors(vectors):
+    q, r = np.linalg.qr(vectors.T)
+    rank = np.sum(np.abs(np.diag(r)) > 1e-10)
+    return q[:, :rank].T
+
+
+def _basis_variance_weights(activity, basis):
+    centered_activity = activity - activity.mean(axis=0, keepdims=True)
+    projected_activity = centered_activity @ basis.T
+    component_variances = np.var(projected_activity, axis=0)
+    total_variance = component_variances.sum()
+    return component_variances / np.maximum(total_variance, np.finfo(float).eps)
+
+
+def rule_input_epoch_pc_heatmap(
+    model_name, variance_threshold=0.90, use_readout=False, rule_input_type="standard"
+):
+    """Plot rule-input alignment with delay and movement PCA axes.
+
+    The analysis uses the five extension tasks: Reach, clockwise curved reach,
+    counterclockwise curved reach, sinusoid, and inverse sinusoid. For each task,
+    the trained model is run on 16 deterministic direction conditions. Hidden
+    activity is split into delay and movement epochs, and separate PCA models are
+    fit to the pooled activity for each epoch. For each epoch, only the leading
+    PCs required to explain ``variance_threshold`` cumulative variance are kept.
+
+    ``rule_input_type`` selects which vectors are tested. ``"standard"`` uses
+    the native rule-input weight vector for each task. ``"composite"`` rebuilds
+    the optimized composite drive by multiplying the first five optimized
+    composite coefficients by the five native extension-task rule-input weight
+    vectors, then averages the heatmap alignment over optimized batch
+    conditions for each task.
+
+    The heatmap value is the weighted mean absolute inner product between the
+    selected hidden-space rule-input vector and the axes for each row. Delay and
+    movement rows use PCA variance weights. If ``use_readout`` is true, an
+    output row is added using an orthonormalized output-weight basis weighted by
+    the movement-activity variance captured by each output-basis vector. Taking
+    the absolute value treats alignment and anti-alignment equivalently, so
+    opposing signs across axes cannot cancel and make a non-orthogonal input
+    appear orthogonal.
+    """
+
+    model_path = f"checkpoints/{model_name}"
+    test = Test(model_path, model_name)
+    options = {
+        "batch_size": 16,
+        "reach_conds": np.arange(0, 32, 2),
+        "speed_cond": 1,
+        "delay_cond": 1,
+        "deterministic": True,
+    }
+
+    delay_activity = []
+    movement_activity = []
+    for _, env_name in EXTENSION_RULE_TASKS:
+        trial_data = test.trial(options, env=env_dict[env_name], noise=False)
+        delay_beg, delay_end = trial_data["epoch_bounds"]["delay"]
+        mov_beg, mov_end = trial_data["epoch_bounds"]["movement"]
+        delay_activity.append(
+            trial_data["h"][:, delay_beg:delay_end].detach().cpu().numpy()
+        )
+        movement_activity.append(
+            trial_data["h"][:, mov_beg:mov_end].detach().cpu().numpy()
+        )
+
+    delay_components, delay_weights = _fit_epoch_pca_to_threshold(
+        delay_activity, threshold=variance_threshold
+    )
+    movement_pca = _fit_epoch_pca(movement_activity)
+    movement_components, movement_weights = _pca_components_to_variance_threshold(
+        movement_pca, threshold=variance_threshold
+    )
+    rule_vectors = _heatmap_rule_vectors(model_path, test, rule_input_type)
+    movement_activity_flat = np.concatenate(
+        [activity.reshape(-1, activity.shape[-1]) for activity in movement_activity],
+        axis=0,
+    )
+    heatmap_rows = [
+        _weighted_rule_pc_inner_products(rule_vectors, delay_components, delay_weights),
+        _weighted_rule_pc_inner_products(
+            rule_vectors, movement_components, movement_weights
+        ),
+    ]
+    if use_readout:
+        output_basis = _orthonormalize_row_vectors(_output_weight_vectors(test))
+        output_weights = _basis_variance_weights(movement_activity_flat, output_basis)
+        heatmap_rows.append(
+            _weighted_rule_pc_inner_products(rule_vectors, output_basis, output_weights)
+        )
+    heatmap = np.vstack(heatmap_rows)
+
+    exp_path = f"results/{model_name}/compositionality/rule_input_epoch_pc_heatmap"
+    create_dir(exp_path)
+
+    fig, ax = plt.subplots(figsize=(5, 2.5 + 0.5 * int(use_readout)))
+    im = ax.imshow(heatmap, cmap="Purples", vmin=0, vmax=1.5, aspect="auto")
+    ax.set_xticks(np.arange(len(EXTENSION_RULE_TASKS)))
+    ax.set_xticklabels([])
+    ax.set_yticks(np.arange(len(heatmap_rows)))
+    ax.set_yticklabels([])
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
+    cbar.set_ticks([0, 1.5])
+    cbar.set_ticklabels(["0", "1.5"])
+
+    print(f"Delay PCs to {variance_threshold:.0%} variance: {len(delay_weights)}")
+    print(f"Movement PCs to {variance_threshold:.0%} variance: {len(movement_weights)}")
+    if use_readout:
+        print(f"Output basis vectors: {len(output_weights)}")
+    save_name = (
+        "rule_input_epoch_pc_heatmap"
+        if rule_input_type == "standard"
+        else "composite_rule_input_epoch_pc_heatmap"
+    )
+    print(f"Rule input type: {rule_input_type}")
+    save_fig(os.path.join(exp_path, save_name), eps=True)
+
+
+def composite_rule_input_vector_alignment(model_name, variance_threshold=0.95):
+    """Compare optimized composite rule drives with their native rule vectors.
+
+    The optimized composite-rule experiment stores, for each extension task, an
+    ``[batch, rule_inputs]`` tensor under ``rule_input``. The first five entries
+    are the optimized coefficients over the native extension-task rule inputs.
+    This analysis multiplies those coefficients by the corresponding hidden-space
+    input vectors from ``mrnn.W_inp`` to reconstruct the effective composite
+    input drive for each batch condition. It then projects both the composite
+    drive and the native rule-input vector into a shared PCA subspace fit to
+    extension-task hidden activity from delay onset through movement end.
+
+    The saved bar plot contains one bar per extension task. Bar height is the
+    mean cosine similarity across the eight optimized batch conditions, and the
+    error bar is the batch standard deviation.
+    """
+
+    model_path = f"checkpoints/{model_name}"
+    composite_data = load_pickle(os.path.join(model_path, "composite_rule_inputs.pkl"))
+    test = Test(model_path, model_name)
+    rule_vectors = _rule_input_vectors(test, n_rule_inputs=len(EXTENSION_RULE_TASKS))
+
+    pca_options = {
+        "batch_size": 32,
+        "reach_conds": np.arange(32),
+        "speed_cond": 1,
+        "delay_cond": 1,
+        "deterministic": True,
+    }
+    pca_activity = []
+    for _, env_name in EXTENSION_RULE_TASKS:
+        trial_data = test.trial(pca_options, env=env_dict[env_name], noise=False)
+        delay_start = trial_data["epoch_bounds"]["delay"][0]
+        movement_end = trial_data["epoch_bounds"]["movement"][1]
+        activity = trial_data["h"][:, delay_start:movement_end]
+        pca_activity.append(
+            activity.reshape(-1, activity.shape[-1]).detach().cpu().numpy()
+        )
+
+    activity_pca = PCA()
+    activity_pca.fit(np.concatenate(pca_activity, axis=0))
+    components, _ = _pca_components_to_variance_threshold(
+        activity_pca, threshold=variance_threshold
+    )
+    print(
+        f"Rule-vector alignment PCs to {variance_threshold:.0%} variance: {components.shape[0]}"
+    )
+
+    task_means = []
+    task_stds = []
+    task_cosines = {}
+    for task_idx, (task_label, env_name) in enumerate(EXTENSION_RULE_TASKS):
+        composite_rule_input = composite_data[env_name]["rule_input"]
+        if hasattr(composite_rule_input, "detach"):
+            composite_rule_input = composite_rule_input.detach().cpu().numpy()
+        else:
+            composite_rule_input = np.asarray(composite_rule_input)
+
+        composite_coefficients = composite_rule_input[:, : len(EXTENSION_RULE_TASKS)]
+        composite_drive = composite_coefficients @ rule_vectors
+        native_rule_vector = rule_vectors[task_idx]
+
+        composite_drive_reduced = composite_drive @ components.T
+        native_rule_vector_reduced = native_rule_vector @ components.T
+
+        numerator = composite_drive_reduced @ native_rule_vector_reduced
+        denominator = np.linalg.norm(composite_drive_reduced, axis=1) * np.linalg.norm(
+            native_rule_vector_reduced
+        )
+        cosines = numerator / np.maximum(denominator, np.finfo(float).eps)
+        task_cosines[task_label] = cosines
+        task_means.append(cosines.mean())
+        task_stds.append(cosines.std(ddof=1))
+
+    exp_path = f"results/{model_name}/compositionality/composite_rule_inputs"
+    create_dir(exp_path)
+
+    labels = [task_label for task_label, _ in EXTENSION_RULE_TASKS]
+    fig, ax = plt.subplots(figsize=(6, 4))
+    ax.bar(
+        labels,
+        task_means,
+        yerr=task_stds,
+        capsize=6,
+        color=plt.cm.tab10(np.linspace(0, 1, len(env_dict)))[: len(labels)],
+        edgecolor="black",
+    )
+    ax.axhline(0, color="black", linewidth=1)
+    ax.set_ylim((0.0, 1.0))
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    save_fig(os.path.join(exp_path, "composite_rule_input_vector_alignment"), eps=True)
+
+    return task_cosines
 
 
 def _tdr_selected_timepoint(details, axes):
@@ -132,7 +465,6 @@ def get_epoch_act(
     speed_cond=None,
     delay_cond=1,
     batch_size=32,
-    add_new_rule_inputs=False,
     use_tdr=False,
     tdr_timepoint=None,
 ):
@@ -177,7 +509,7 @@ def get_epoch_act(
     """
 
     model_path = f"checkpoints/{model_name}"
-    test = Test(model_path, model_name, add_new_rule_inputs=add_new_rule_inputs)
+    test = Test(model_path, model_name)
 
     if use_tdr and tdr_timepoint is None:
         raise ValueError("tdr_timepoint is required when use_tdr=True")
@@ -302,7 +634,6 @@ def plot_primitive_axes(
         movement_type,
         system,
         average=average,
-        add_new_rule_inputs=add_new_rule_inputs,
         use_tdr=use_tdr,
         tdr_timepoint=tdr_timepoint,
     )
@@ -392,7 +723,7 @@ def _replace_rule_input(composite_inp, obs):
     return obs_new_rule
 
 
-def _create_composite_input(desired_movement, options):
+def _create_composite_input(desired_movement, options, rule_per_batch=True):
     # desired movement represents the end result kinematic (say a curved reach)
     # The composite inputs that generate that movement will be manually crafted and tested
 
@@ -403,56 +734,61 @@ def _create_composite_input(desired_movement, options):
     command line directly. The helper keeps repeated data preparation, plotting,
     or numerical logic in one place so figure-generation wrappers stay concise.
     """
-    if desired_movement == "Reach":
-        reach_inp = torch.zeros(size=(options["batch_size"], 1))
-        clkcr_inp = nn.Parameter(torch.ones(size=(options["batch_size"], 1)))
-        cclkcr_inp = nn.Parameter(torch.ones(size=(options["batch_size"], 1)))
-        sin_inp = nn.Parameter(torch.ones(size=(options["batch_size"], 1)))
-        invsin_inp = nn.Parameter(torch.ones(size=(options["batch_size"], 1)))
-        other_inputs = torch.zeros(size=(options["batch_size"], 5))
+    if rule_per_batch:
+        batch_size = options["batch_size"]
+    else:
+        batch_size = 1
 
-        optimizer = optim.Adam([clkcr_inp, cclkcr_inp, sin_inp, invsin_inp], lr=1e-1)
+    if desired_movement == "Reach":
+        reach_inp = torch.zeros(size=(batch_size, 1))
+        clkcr_inp = nn.Parameter(torch.ones(size=(batch_size, 1)))
+        cclkcr_inp = nn.Parameter(torch.ones(size=(batch_size, 1)))
+        sin_inp = nn.Parameter(torch.ones(size=(batch_size, 1)))
+        invsin_inp = nn.Parameter(torch.ones(size=(batch_size, 1)))
+        other_inputs = torch.zeros(size=(batch_size, 5))
+
+        optimizer = optim.Adam([clkcr_inp, cclkcr_inp, sin_inp, invsin_inp], lr=0.1)
 
     # Desired movement can be any movement except reach and reachback
     elif desired_movement == "ClkCurvedReach":
-        reach_inp = nn.Parameter(torch.ones(size=(options["batch_size"], 1)))
-        clkcr_inp = torch.zeros(size=(options["batch_size"], 1))
-        cclkcr_inp = nn.Parameter(torch.ones(size=(options["batch_size"], 1)))
-        sin_inp = nn.Parameter(torch.ones(size=(options["batch_size"], 1)))
-        invsin_inp = nn.Parameter(torch.ones(size=(options["batch_size"], 1)))
-        other_inputs = torch.zeros(size=(options["batch_size"], 5))
+        reach_inp = nn.Parameter(torch.ones(size=(batch_size, 1)))
+        clkcr_inp = torch.zeros(size=(batch_size, 1))
+        cclkcr_inp = nn.Parameter(torch.ones(size=(batch_size, 1)))
+        sin_inp = nn.Parameter(torch.ones(size=(batch_size, 1)))
+        invsin_inp = nn.Parameter(torch.ones(size=(batch_size, 1)))
+        other_inputs = torch.zeros(size=(batch_size, 5))
 
-        optimizer = optim.Adam([reach_inp, cclkcr_inp, sin_inp, invsin_inp], lr=1e-1)
+        optimizer = optim.Adam([reach_inp, cclkcr_inp, sin_inp, invsin_inp], lr=0.1)
 
     elif desired_movement == "CClkCurvedReach":
-        reach_inp = nn.Parameter(torch.ones(size=(options["batch_size"], 1)))
-        clkcr_inp = nn.Parameter(torch.ones(size=(options["batch_size"], 1)))
-        cclkcr_inp = torch.zeros(size=(options["batch_size"], 1))
-        sin_inp = nn.Parameter(torch.ones(size=(options["batch_size"], 1)))
-        invsin_inp = nn.Parameter(torch.ones(size=(options["batch_size"], 1)))
-        other_inputs = torch.zeros(size=(options["batch_size"], 5))
+        reach_inp = nn.Parameter(torch.ones(size=(batch_size, 1)))
+        clkcr_inp = nn.Parameter(torch.ones(size=(batch_size, 1)))
+        cclkcr_inp = torch.zeros(size=(batch_size, 1))
+        sin_inp = nn.Parameter(torch.ones(size=(batch_size, 1)))
+        invsin_inp = nn.Parameter(torch.ones(size=(batch_size, 1)))
+        other_inputs = torch.zeros(size=(batch_size, 5))
 
-        optimizer = optim.Adam([reach_inp, clkcr_inp, sin_inp, invsin_inp], lr=1e-1)
+        optimizer = optim.Adam([reach_inp, clkcr_inp, sin_inp, invsin_inp], lr=0.1)
 
     elif desired_movement == "Sinusoid":
-        reach_inp = nn.Parameter(torch.ones(size=(options["batch_size"], 1)))
-        clkcr_inp = nn.Parameter(torch.ones(size=(options["batch_size"], 1)))
-        cclkcr_inp = nn.Parameter(torch.ones(size=(options["batch_size"], 1)))
-        sin_inp = torch.zeros(size=(options["batch_size"], 1))
-        invsin_inp = nn.Parameter(torch.ones(size=(options["batch_size"], 1)))
-        other_inputs = torch.zeros(size=(options["batch_size"], 5))
+        reach_inp = nn.Parameter(torch.ones(size=(batch_size, 1)))
+        clkcr_inp = nn.Parameter(torch.ones(size=(batch_size, 1)))
+        cclkcr_inp = nn.Parameter(torch.ones(size=(batch_size, 1)))
+        sin_inp = torch.zeros(size=(batch_size, 1))
+        invsin_inp = nn.Parameter(torch.ones(size=(batch_size, 1)))
+        other_inputs = torch.zeros(size=(batch_size, 5))
 
-        optimizer = optim.Adam([reach_inp, clkcr_inp, cclkcr_inp, invsin_inp], lr=1e-1)
+        optimizer = optim.Adam([reach_inp, clkcr_inp, cclkcr_inp, invsin_inp], lr=0.1)
 
     elif desired_movement == "InvSinusoid":
-        reach_inp = nn.Parameter(torch.ones(size=(options["batch_size"], 1)))
-        clkcr_inp = nn.Parameter(torch.ones(size=(options["batch_size"], 1)))
-        cclkcr_inp = nn.Parameter(torch.ones(size=(options["batch_size"], 1)))
-        sin_inp = nn.Parameter(torch.ones(size=(options["batch_size"], 1)))
-        invsin_inp = torch.zeros(size=(options["batch_size"], 1))
-        other_inputs = torch.zeros(size=(options["batch_size"], 5))
+        reach_inp = nn.Parameter(torch.ones(size=(batch_size, 1)))
+        clkcr_inp = nn.Parameter(torch.ones(size=(batch_size, 1)))
+        cclkcr_inp = nn.Parameter(torch.ones(size=(batch_size, 1)))
+        sin_inp = nn.Parameter(torch.ones(size=(batch_size, 1)))
+        invsin_inp = torch.zeros(size=(batch_size, 1))
+        other_inputs = torch.zeros(size=(batch_size, 5))
 
-        optimizer = optim.Adam([reach_inp, clkcr_inp, cclkcr_inp, sin_inp], lr=1e-1)
+        optimizer = optim.Adam([reach_inp, clkcr_inp, cclkcr_inp, sin_inp], lr=0.1)
     else:
         raise ValueError
 
@@ -476,9 +812,8 @@ def composite_input_optimization(
     noise=False,
     noise_act=0.1,
     noise_inp=0.01,
-    add_new_rule_inputs=False,
-    num_new_inputs=10,
     num_iters=250,
+    rule_per_batch=True,
 ):
     """
     Runs a test episode in the specified environment using a trained RNN or GRU policy.
@@ -524,15 +859,13 @@ def composite_input_optimization(
         noise_level_act=noise_act,
         noise_level_inp=noise_inp,
         device="cpu",
-        add_new_rule_inputs=add_new_rule_inputs,
-        num_new_inputs=num_new_inputs,
     )
     test.batch_size = options["batch_size"]
     policy = test.policy
 
     effector = mn.effector.RigidTendonArm26(mn.muscle.MujocoHillMuscle())
     inp1, inp2, inp3, inp4, inp5, inp6, optimizer = _create_composite_input(
-        desired_movement, options
+        desired_movement, options, rule_per_batch=rule_per_batch
     )
 
     best_trial_data = {}
@@ -570,6 +903,8 @@ def composite_input_optimization(
         while not terminated:
             # Check if doing composite inputs
             composite_inp = torch.cat([inp1, inp2, inp3, inp4, inp5, inp6], dim=1)
+            if not rule_per_batch:
+                composite_inp = composite_inp.repeat(test.batch_size, 1)
             obs = _replace_rule_input(composite_inp, obs)
 
             x, h, action = policy(obs, x, h, noise=noise)
@@ -601,10 +936,30 @@ def composite_input_optimization(
         for key in trial_data:
             trial_data[key] = torch.cat(trial_data[key], dim=1)
 
-        loss = MultitaskTrainer.l1_dist(
+        position_loss = MultitaskTrainer.l1_dist(
             trial_data["xy"], trial_data["tg"]
         )  # L1 loss on position
-        print(f"loss at iteration {it}: {loss.item()}")
+        muscle_act_loss = MultitaskTrainer.l1_muscle_act(
+            trial_data["muscle_acts"], test.l1_muscle_act_scale
+        )
+        rate_loss = MultitaskTrainer.l1_rate(trial_data["h"], test.l1_rate_scale)
+        if test.activation_name != "tanh":
+            dynamics_loss = MultitaskTrainer.simple_dynamics(
+                trial_data["h"], policy.mrnn, weight=test.simple_dynamics_weight
+            )
+        else:
+            dynamics_loss = torch.zeros_like(position_loss)
+
+        loss = position_loss + muscle_act_loss + rate_loss + dynamics_loss
+        if it % 25 == 0:
+            print(
+                f"Iteration {it:04d} | "
+                f"total={loss.item():.6f} | "
+                f"position={position_loss.item():.6f} | "
+                f"muscle_act={muscle_act_loss.item():.6f} | "
+                f"rate={rate_loss.item():.6f} | "
+                f"dynamics={dynamics_loss.item():.6f}"
+            )
         training_losses.append(loss.item())
 
         trial_data["rule_input"] = composite_inp.detach().clone()
